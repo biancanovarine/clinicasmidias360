@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatório Executivo • Vitta Santé</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Font: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js 4.x CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Leaflet.js CDN -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            teal: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            },
+            amber: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @media print {
+      body { background-color: #ffffff !important; }
+      .no-print { display: none !important; }
+      .shadow-xl, .shadow-sm, .shadow-lg { box-shadow: none !important; }
+      .page-break { page-break-before: always; }
+      .rounded-\[2rem\] { border-radius: 1rem !important; }
+      #map { height: 350px !important; }
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-teal-500 selection:text-white">
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- HEADER PRINCIPAL (COM INÍCIO DA CAMPANHA EM 15/06/2026) -->
+    <header class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-xl shadow-slate-200/40 transition-all">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-teal-600 flex items-center justify-center text-white font-extrabold text-xl shadow-lg shadow-teal-600/30">
+              VS
+            </div>
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Vitta Santé</h1>
+              <div class="flex flex-wrap items-center gap-2 mt-1">
+                <span class="text-teal-700 font-semibold text-sm">Psicologia • Nutrição | Jundiaí - SP</span>
+                <span class="text-slate-300">•</span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300/80">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  Início da Campanha: 15/06/2026
+                </span>
+                <span class="text-slate-300">•</span>
+                <span class="text-slate-500 text-xs sm:text-sm font-medium">Período Analisado: 15/06/2026 - 25/11/2026</span>
+                <span class="text-slate-300">•</span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200/70">
+                  <span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
+                  Raio Estratégico: 15 km
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Badges em linha única compacta -->
+        <div class="flex items-center flex-wrap gap-2.5">
+          <!-- Selo M360 -->
+          <div class="flex items-center gap-2 bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs font-semibold tracking-wide shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+            M360
+          </div>
+
+          <!-- Selo Doctoralia com 5 Estrelas Amarelas -->
+          <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-900">
+            <span>Doctoralia • 72 Opiniões</span>
+            <span class="text-amber-500 tracking-wider">★★★★★</span>
+          </div>
+
+          <!-- Botão Exportar PDF -->
+          <button onclick="window.print()" class="no-print inline-flex items-center gap-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-3.5 py-1.5 rounded-xl font-semibold text-xs transition shadow-sm active:scale-95">
+            <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Exportar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- SEÇÃO 1: 6 KPI CARDS (INCLUINDO 371 CLIQUES NO TELEFONE) -->
+    <section>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+        
+        <!-- Card 1: Impressões -->
+        <div class="bg-white rounded-[2rem] p-5 border border-slate-200/60 shadow-lg shadow-slate-200/30 flex flex-col justify-between hover:border-teal-500/50 transition duration-300">
+          <div>
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Impressões</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl xl:text-3xl font-extrabold text-slate-900">79.584</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 font-medium mt-4">Exibições em Psicologia, Nutrição e Marca</p>
+        </div>
+
+        <!-- Card 2: Cliques Diretos -->
+        <div class="bg-white rounded-[2rem] p-5 border border-slate-200/60 shadow-lg shadow-slate-200/30 flex flex-col justify-between hover:border-teal-500/50 transition duration-300">
+          <div>
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Cliques Diretos</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl xl:text-3xl font-extrabold text-slate-900">3.683</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-teal-700 font-medium mt-4">Tráfego direcionado para o perfil Doctoralia</p>
+        </div>
+
+        <!-- Card 3: CTR Consolidado -->
+        <div class="bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent rounded-[2rem] p-5 border-2 border-amber-400/60 shadow-lg shadow-amber-500/10 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold text-amber-900 uppercase tracking-wider">CTR</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-400 text-amber-950">+46,0%</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span class="text-2xl xl:text-3xl font-extrabold text-amber-700">4,63%</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-amber-800 font-semibold mt-4">vs 3,17% média Google Saúde</p>
+        </div>
+
+        <!-- Card 4: Acessos Doctoralia -->
+        <div class="bg-white rounded-[2rem] p-5 border border-slate-200/60 shadow-lg shadow-slate-200/30 flex flex-col justify-between hover:border-teal-500/50 transition duration-300">
+          <div>
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Acessos Perfil</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl xl:text-3xl font-extrabold text-slate-900">4.139</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-teal-800 font-bold mt-4">88,98% originados do Ads</p>
+        </div>
+
+        <!-- Card 5: Cliques no Telefone (371) -->
+        <div class="bg-white rounded-[2rem] p-5 border border-teal-500/50 shadow-lg shadow-teal-500/10 flex flex-col justify-between hover:border-teal-600 transition duration-300">
+          <div>
+            <span class="text-[11px] font-bold text-teal-900 uppercase tracking-wider">Cliques Telefone</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl xl:text-3xl font-black text-teal-700">371</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium mt-4">Contatos diretos com a recepção</p>
+        </div>
+
+        <!-- Card 6: CPC Médio -->
+        <div class="bg-white rounded-[2rem] p-5 border border-slate-200/60 shadow-lg shadow-slate-200/30 flex flex-col justify-between hover:border-teal-500/50 transition duration-300">
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">CPC Médio</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-teal-100 text-teal-800">19 Conv.</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl xl:text-3xl font-extrabold text-slate-900">R$ 2,61</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 font-medium mt-4">Custo médio competitivo em Jundiaí</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SEÇÃO 2: BENCHMARKING DE ATRATIVIDADE & DOMÍNIO DE LEILÃO NAS BUSCAS -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+      
+      <!-- Coluna Esquerda: Benchmarking de CTR -->
+      <div class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-lg shadow-slate-200/30 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-slate-900 tracking-tight">Benchmarking de Atratividade (CTR)</h2>
+            <span class="text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg">Saúde 2026</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Percentual de impressões que resultaram em cliques comparado à média oficial do Google.</p>
+        </div>
+
+        <div class="my-6">
+          <div class="h-48 relative">
+            <canvas id="ctrBenchmarkChart"></canvas>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100">
+          <div class="p-3 bg-teal-50/70 rounded-xl border border-teal-100">
+            <span class="text-[11px] font-semibold text-teal-900">Vitta Santé</span>
+            <p class="text-lg font-extrabold text-teal-700 mt-0.5">4,63%</p>
+            <p class="text-[10px] text-teal-600">CTR médio consolidado</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="text-[11px] font-semibold text-slate-700">Média Google Saúde</span>
+            <p class="text-lg font-extrabold text-slate-800 mt-0.5">3,17%</p>
+            <p class="text-[10px] text-slate-500">Benchmark de referência</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coluna Direita: Domínio de Leilão nas Buscas -->
+      <div class="bg-slate-900 text-white rounded-[2rem] p-6 lg:p-8 shadow-xl flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-teal-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div>
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-white tracking-tight">Domínio de Leilão nas Buscas</h2>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-teal-500/20 text-teal-300 rounded border border-teal-500/30">Google Search</span>
+          </div>
+          
+          <div class="mt-4 p-4 rounded-2xl bg-teal-950/60 border border-teal-500/30">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-teal-400 animate-pulse"></span>
+              <span class="text-xs font-bold text-teal-200 uppercase tracking-wider">Destaque Institucional</span>
+            </div>
+            <p class="text-2xl font-black text-white mt-1">52,13% <span class="text-xs font-normal text-slate-300">de parcela de buscas na marca Vitta Santé</span></p>
+            <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+              Proteção de marca eficiente: mais de <strong>60% das exibições institucionais</strong> ocorrem na 1ª posição absoluta do Google, garantindo que quem busca pela clínica encontre o canal oficial.
+            </p>
+          </div>
+        </div>
+
+        <div class="space-y-4 my-6">
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span class="text-slate-300">Topo de Página (Top 3 • Média Ponderada)</span>
+              <span class="text-teal-400 font-bold">71,09%</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+              <div class="bg-teal-400 h-2 rounded-full" style="width: 71.09%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span class="text-slate-300">1ª Posição Absoluta (Média Ponderada)</span>
+              <span class="text-amber-400 font-bold">26,85%</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+              <div class="bg-amber-400 h-2 rounded-full" style="width: 26.85%"></div>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-400 border-t border-slate-800 pt-3">
+          Mais de 7 em cada 10 buscas em Jundiaí posicionam a Vitta Santé entre os três primeiros anúncios no topo do Google.
+        </p>
+      </div>
+
+    </section>
+
+    <!-- SEÇÃO 3: ANÁLISE DE RETORNO & LTV (PSICOLOGIA — 15/06 A 25/11) -->
+    <section class="bg-white rounded-[2rem] p-6 lg:p-8 border-2 border-teal-500/40 shadow-xl shadow-teal-500/10">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase tracking-wider bg-teal-600 text-white">
+              Retorno &amp; LTV
+            </span>
+            <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Análise de ROI • Pacientes Novos Rastreados (Psicologia)</h2>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">
+            Projeção conservadora considerando apenas os <strong>10 pacientes novos rastreados na Psicologia</strong> (sem contabilizar os 7 de Nutrição, 2 Institucionais e os <strong>371 cliques no telefone</strong>).
+          </p>
+        </div>
+        <span class="text-xs font-bold px-3 py-1.5 bg-slate-900 text-white rounded-xl self-start sm:self-auto">
+          Plano: R$ 2.500/mês • Contrato 6 Meses
+        </span>
+      </div>
+
+      <!-- 4 CARDS DA MEMÓRIA DE CÁLCULO DO ROI -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        
+        <!-- Card 1: Premissa de LTV por Paciente -->
+        <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col justify-between">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">LTV por Paciente (Psicologia)</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-3xl font-black text-slate-900">R$ 1.200</span>
+              <span class="text-xs text-slate-500 font-medium">/ paciente</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 mt-3 pt-3 border-t border-slate-200 leading-relaxed">
+            <strong>R$ 100/consulta</strong> × 4 sessões/mês × <strong>3 meses</strong> de permanência média = <strong>12 consultas</strong>.
+          </p>
+        </div>
+
+        <!-- Card 2: Receita Gerada pelos 10 Rastreados -->
+        <div class="p-5 bg-teal-50/80 rounded-2xl border border-teal-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-teal-900">Receita LTV (10 Rastreados)</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-600 text-white">120 Sessões</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-3xl font-black text-teal-700">R$ 12.000</span>
+            </div>
+          </div>
+          <p class="text-xs text-teal-900 mt-3 pt-3 border-t border-teal-200 leading-relaxed">
+            Receita gerada exclusivamente pelos <strong>10 pacientes novos rastreados</strong> na campanha de Psicologia.
+          </p>
+        </div>
+
+        <!-- Card 3: Investimento no Período (5 Ciclos Pagos) -->
+        <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Investimento (5 Ciclos)</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">15/06 – 25/11</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-3xl font-black text-slate-900">R$ 12.500</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 mt-3 pt-3 border-t border-slate-200 leading-relaxed">
+            5 mensalidades de <strong>R$ 2.500</strong> (contrato mínimo de 6 meses totaliza R$ 15.000).
+          </p>
+        </div>
+
+        <!-- Card 4: ROI Rastreado & Potencial Real -->
+        <div class="p-5 bg-slate-900 text-white rounded-2xl flex flex-col justify-between shadow-md">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-teal-400">ROI (Apenas 10 Rastreados)</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-amber-950">96% Pago</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-3xl font-black text-white">-4,0%</span>
+              <span class="text-xs text-teal-300 font-semibold">(ROAS 0,96x)</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-3 pt-3 border-t border-slate-800 leading-relaxed">
+            Considerando os 6 meses (R$ 15.000), o ROI isolado fica em <strong>-20,0%</strong> — faltando apenas <strong>3 pacientes</strong> (13 no total) para 100% de empate.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- TARJA DE LEITURA ESTRATÉGICA PARA REUNIÃO -->
+      <div class="p-4 bg-amber-50/90 border-l-4 border-amber-500 rounded-r-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <p class="text-xs font-extrabold text-amber-950 uppercase tracking-wider">
+            Por que o retorno real da Vitta Santé já é positivo?
+          </p>
+          <p class="text-xs text-amber-950 leading-relaxed">
+            O cálculo acima considera <strong>apenas os 10 pacientes rastreados digitalmente na Psicologia</strong> (que já pagam 96% das 5 mensalidades investidas). Ele deixa de fora: <strong>(1)</strong> os <strong>371 cliques no telefone</strong> convertidos diretamente pela recepção, <strong>(2)</strong> as <strong>9 conversões adicionais</strong> em Nutrição e Institucional, e <strong>(3)</strong> os <strong>4.139 acessos ao perfil</strong>. Bastam <strong>3 pacientes vindos desses 371 cliques telefônicos</strong> para cobrir integralmente os 6 meses de contrato e gerar lucro líquido.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 4: ESTRUTURA DE CAMPANHAS & PERFORMANCE -->
+    <section class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-lg shadow-slate-200/30">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Estrutura de Campanhas &amp; Performance</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Detalhamento por grupo de anúncios entre Psicologia, Nutrição e Institucional (15/06 a 25/11).</p>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1.5 bg-slate-100 text-slate-700 rounded-xl self-start sm:self-auto">
+          3 Grupos Ativos
+        </span>
+      </div>
+
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left border-collapse min-w-[760px]">
+          <thead>
+            <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50/80">
+              <th class="py-3 px-4 rounded-l-xl">Grupo de Anúncios</th>
+              <th class="py-3 px-3 text-right">Impressões</th>
+              <th class="py-3 px-3 text-right">Cliques</th>
+              <th class="py-3 px-3 text-right">CTR</th>
+              <th class="py-3 px-3 text-right">CPC Médio</th>
+              <th class="py-3 px-3 text-right">Topo Pg. (Top 3)</th>
+              <th class="py-3 px-3 text-right">1ª Pos. Abs.</th>
+              <th class="py-3 px-3 text-right">Ganho Leilão</th>
+              <th class="py-3 px-4 text-right rounded-r-xl">Conversões</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
+            <tr class="bg-teal-50/30 hover:bg-teal-50/60 transition">
+              <td class="py-3.5 px-4 font-bold text-slate-900">Psicologia</td>
+              <td class="py-3.5 px-3 text-right font-medium">49.614</td>
+              <td class="py-3.5 px-3 text-right font-bold text-teal-700">2.096</td>
+              <td class="py-3.5 px-3 text-right font-semibold">4,22%</td>
+              <td class="py-3.5 px-3 text-right font-medium">R$ 2,65</td>
+              <td class="py-3.5 px-3 text-right font-medium">72,77%</td>
+              <td class="py-3.5 px-3 text-right font-medium">25,19%</td>
+              <td class="py-3.5 px-3 text-right font-bold text-slate-900">11,82%</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-teal-800">10</td>
+            </tr>
+            <tr class="hover:bg-teal-50/30 transition">
+              <td class="py-3.5 px-4 font-bold text-slate-900">Nutrição</td>
+              <td class="py-3.5 px-3 text-right font-medium">29.333</td>
+              <td class="py-3.5 px-3 text-right font-bold text-teal-700">1.500</td>
+              <td class="py-3.5 px-3 text-right font-semibold">5,11%</td>
+              <td class="py-3.5 px-3 text-right font-medium">R$ 2,60</td>
+              <td class="py-3.5 px-3 text-right font-medium">68,27%</td>
+              <td class="py-3.5 px-3 text-right font-medium">28,93%</td>
+              <td class="py-3.5 px-3 text-right font-bold text-slate-900">16,27%</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-teal-800">7</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3.5 px-4 font-bold text-slate-900">Institucional</td>
+              <td class="py-3.5 px-3 text-right font-medium">637</td>
+              <td class="py-3.5 px-3 text-right font-bold text-amber-700">87</td>
+              <td class="py-3.5 px-3 text-right font-bold text-amber-600">13,66%</td>
+              <td class="py-3.5 px-3 text-right font-medium">R$ 1,88</td>
+              <td class="py-3.5 px-3 text-right font-medium">70,47%</td>
+              <td class="py-3.5 px-3 text-right font-medium">60,30%</td>
+              <td class="py-3.5 px-3 text-right font-bold text-slate-900">52,13%</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-slate-900">2</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="bg-slate-900 text-white font-extrabold text-xs">
+              <td class="py-3.5 px-4 rounded-l-xl">Total / Médias Consolidadas</td>
+              <td class="py-3.5 px-3 text-right text-teal-300">79.584</td>
+              <td class="py-3.5 px-3 text-right text-teal-300">3.683</td>
+              <td class="py-3.5 px-3 text-right text-amber-300">4,63%</td>
+              <td class="py-3.5 px-3 text-right">R$ 2,61</td>
+              <td class="py-3.5 px-3 text-right">71,09%</td>
+              <td class="py-3.5 px-3 text-right">26,85%</td>
+              <td class="py-3.5 px-3 text-right">13,78%</td>
+              <td class="py-3.5 px-4 text-right text-emerald-300 rounded-r-xl">19</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 5: PRINCIPAIS TERMOS DE PESQUISA -->
+    <section class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-lg shadow-slate-200/30">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Principais Termos de Pesquisa (Palavras-Chave)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Consultas mais digitadas pelos pacientes em Jundiaí e região nas áreas de Nutrição, Psicologia e marca Vitta Santé.</p>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1.5 bg-teal-50 text-teal-800 border border-teal-200 rounded-xl self-start sm:self-auto">
+          Termos Mais Relevantes
+        </span>
+      </div>
+
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left border-collapse min-w-[620px]">
+          <thead>
+            <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50/80">
+              <th class="py-3 px-4 rounded-l-xl">Palavra-chave de Pesquisa</th>
+              <th class="py-3 px-4 text-right">Impressões</th>
+              <th class="py-3 px-4 text-right">Cliques</th>
+              <th class="py-3 px-4 text-right rounded-r-xl">CTR</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
+            <!-- Termo Principal em destaque translúcido -->
+            <tr class="bg-teal-50/70 border-l-4 border-teal-600 font-semibold text-teal-950">
+              <td class="py-3.5 px-4 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+                nutricionista
+              </td>
+              <td class="py-3.5 px-4 text-right font-bold text-teal-900">14.168</td>
+              <td class="py-3.5 px-4 text-right font-bold text-teal-900">698</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-teal-700">4,93%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">psicólogo</td>
+              <td class="py-3 px-4 text-right font-medium">11.689</td>
+              <td class="py-3 px-4 text-right font-bold text-slate-900">524</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">4,48%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">nutricionista jundiaí</td>
+              <td class="py-3 px-4 text-right font-medium">5.542</td>
+              <td class="py-3 px-4 text-right font-bold text-slate-900">322</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">5,81%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">psicólogo particular</td>
+              <td class="py-3 px-4 text-right font-medium">8.616</td>
+              <td class="py-3 px-4 text-right font-medium">265</td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-800">3,08%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">psicólogos</td>
+              <td class="py-3 px-4 text-right font-medium">5.246</td>
+              <td class="py-3 px-4 text-right font-medium">237</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">4,52%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">psicólogo jundiaí</td>
+              <td class="py-3 px-4 text-right font-medium">5.284</td>
+              <td class="py-3 px-4 text-right font-medium">228</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">4,31%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">psicólogos jundiaí</td>
+              <td class="py-3 px-4 text-right font-medium">5.156</td>
+              <td class="py-3 px-4 text-right font-medium">217</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">4,21%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">psicologia</td>
+              <td class="py-3 px-4 text-right font-medium">2.420</td>
+              <td class="py-3 px-4 text-right font-medium">153</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">6,32%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">nutricionista jundiaí (exata)</td>
+              <td class="py-3 px-4 text-right font-medium">1.582</td>
+              <td class="py-3 px-4 text-right font-medium">147</td>
+              <td class="py-3 px-4 text-right font-bold text-teal-700">9,29%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">psicologia jundiaí</td>
+              <td class="py-3 px-4 text-right font-medium">2.835</td>
+              <td class="py-3 px-4 text-right font-medium">104</td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-800">3,67%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">jundiaí psicólogo</td>
+              <td class="py-3 px-4 text-right font-medium">2.203</td>
+              <td class="py-3 px-4 text-right font-medium">87</td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-800">3,95%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">consultório psicologia</td>
+              <td class="py-3 px-4 text-right font-medium">1.781</td>
+              <td class="py-3 px-4 text-right font-medium">84</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">4,72%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">psicólogos jundiaí (exata)</td>
+              <td class="py-3 px-4 text-right font-medium">1.053</td>
+              <td class="py-3 px-4 text-right font-medium">57</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">5,41%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">nutrição</td>
+              <td class="py-3 px-4 text-right font-medium">2.016</td>
+              <td class="py-3 px-4 text-right font-medium">53</td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-800">2,63%</td>
+            </tr>
+            <!-- Termo de Marca -->
+            <tr class="bg-amber-50/60 hover:bg-amber-50 transition font-medium">
+              <td class="py-3 px-4 text-amber-950 font-bold">clínica vitta santé (marca)</td>
+              <td class="py-3 px-4 text-right font-semibold">368</td>
+              <td class="py-3 px-4 text-right font-bold text-amber-800">51</td>
+              <td class="py-3 px-4 text-right font-extrabold text-amber-700">13,86%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">nutricionista esportivo jundiaí</td>
+              <td class="py-3 px-4 text-right font-medium">327</td>
+              <td class="py-3 px-4 text-right font-medium">51</td>
+              <td class="py-3 px-4 text-right font-bold text-amber-600">15,60%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">nutrição jundiaí</td>
+              <td class="py-3 px-4 text-right font-medium">612</td>
+              <td class="py-3 px-4 text-right font-medium">31</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">5,07%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 6: PERFORMANCE GEOGRÁFICA & RAIO DE COBERTURA (JUNDIAÍ - SP) -->
+    <section class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-lg shadow-slate-200/30">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Performance Geográfica &amp; Raio de Cobertura</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Sede na Rua Professora Raquel Carderelli, 26 - Anhangabaú, Jundiaí - SP (CEP 13208-150) com raio de 15 km.</p>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1.5 bg-slate-100 text-slate-700 rounded-xl self-start sm:self-auto">
+          Anhangabaú • Jundiaí - SP
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        <!-- Mapa Leaflet Interativo -->
+        <div class="lg:col-span-2 rounded-2xl overflow-hidden border border-slate-200 shadow-inner h-80 sm:h-96 relative">
+          <div id="map" class="w-full h-full"></div>
+        </div>
+
+        <!-- Card Lateral de Abrangência -->
+        <div class="bg-slate-900 text-white rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-teal-400">Cobertura Regional Jundiaí</h3>
+            <p class="text-xs text-slate-300 mt-1">Captação estratégica direcionada aos principais bairros e municípios vizinhos.</p>
+
+            <div class="mt-5 space-y-3.5">
+              <div class="p-3.5 bg-teal-950/60 rounded-xl border border-teal-500/40">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-teal-300">Raio de 15 km (Anhangabaú)</span>
+                  <span class="text-[10px] px-2 py-0.5 bg-teal-500/20 text-teal-300 rounded font-semibold">Core Jundiaí</span>
+                </div>
+                <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">
+                  Abrange toda a malha urbana de <strong>Jundiaí</strong> (Anhangabaú, Centro, Eloy Chaves, Retiro, Vila Arens, Medeiros, Malota) e alcança <strong>Itupeva, Louveira, Várzea Paulista e Campo Limpo Paulista</strong>.
+                </p>
+              </div>
+
+              <div class="p-3.5 bg-slate-800/90 rounded-xl border border-slate-700">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-amber-400">Sinergia Multidisciplinar</span>
+                  <span class="text-[10px] px-2 py-0.5 bg-slate-700 text-slate-300 rounded font-semibold">3.683 Cliques + 371 Tel.</span>
+                </div>
+                <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">
+                  Localização privilegiada no bairro Anhangabaú, facilitando o deslocamento de pacientes para acompanhamento contínuo em Psicologia e Nutrição.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-3 border-t border-slate-800 text-[11px] text-slate-400">
+            Endereço: Rua Profª Raquel Carderelli, 26 - Anhangabaú, Jundiaí/SP • CEP 13208-150.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 7: AUTORIDADE & PROVA SOCIAL NA DOCTORALIA -->
+    <section class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-lg shadow-slate-200/30">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Autoridade &amp; Prova Social na Doctoralia</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Crescimento acelerado de avaliações validadas, impulsionando a conversão dos 4.139 acessos ao perfil.</p>
+        </div>
+        <div class="flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold self-start sm:self-auto">
+          <span>Doctoralia Perfil Verificado</span>
+          <span class="text-amber-500 tracking-wider">★★★★★</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Card Opiniões Totais -->
+        <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200/80 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Patrimônio de Opiniões</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-4xl font-black text-slate-900">72</span>
+              <span class="text-sm font-bold text-emerald-600">Avaliações Validadas</span>
+            </div>
+            <div class="flex items-center gap-1 text-amber-500 text-lg mt-1">
+              ★★★★★
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 mt-4 leading-relaxed">
+            Com 72 opiniões de nota máxima, a Vitta Santé constrói uma base sólida de confiança digital em Jundiaí para pacientes que buscam atendimento em Psicologia e Nutrição.
+          </p>
+        </div>
+
+        <!-- Card Novas Opiniões -->
+        <div class="p-6 bg-teal-50/60 rounded-2xl border border-teal-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-teal-800 uppercase tracking-wider">Crescimento no Período</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-600 text-white">+59 Novas (81,9% do Total)</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-4xl font-black text-teal-700">59</span>
+              <span class="text-sm font-semibold text-teal-900">avaliações conquistadas recentemente</span>
+            </div>
+          </div>
+          <div class="mt-4 p-3 bg-white/80 rounded-xl border border-teal-200/70 text-xs text-teal-950 leading-relaxed font-medium">
+            Sabemos que mais de 70% dos pacientes que entram no perfil da clínica olham esta seção antes de agendar. O ganho expressivo de +59 novas opiniões (representando mais de 80% de todo o histórico) multiplica a credibilidade e a taxa de agendamento.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RODAPÉ CORPORATIVO -->
+    <footer class="pt-6 pb-12 border-t border-slate-200 text-center text-xs text-slate-500">
+      <p class="font-medium">Mídias 360 • Doctoralia Partner - Consultoria de Performance e Inteligência de Marketing Médico</p>
+      <p class="text-[11px] text-slate-400 mt-1">Relatório executivo de performance • Vitta Santé — Psicologia &amp; Nutrição.</p>
+    </footer>
+
+  </div>
+
+  <!-- SCRIPTS & CHARTS -->
+  <script>
+    // Gráfico de Benchmark CTR
+    const ctxBenchmark = document.getElementById('ctrBenchmarkChart').getContext('2d');
+    new Chart(ctxBenchmark, {
+      type: 'bar',
+      data: {
+        labels: ['Vitta Santé', 'Média Google Saúde'],
+        datasets: [{
+          data: [4.63, 3.17],
+          backgroundColor: ['#0d9488', '#94a3b8'],
+          borderRadius: 12,
+          barThickness: 36
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => `${ctx.parsed.y}% CTR`
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 6,
+            ticks: {
+              callback: (val) => val + '%',
+              font: { family: "'Plus Jakarta Sans'", size: 10 }
+            },
+            grid: { color: '#f1f5f9' }
+          },
+          x: {
+            ticks: { font: { family: "'Plus Jakarta Sans'", size: 11, weight: '600' } },
+            grid: { display: false }
+          }
+        }
+      }
+    });
+
+    // Mapa Leaflet - Jundiaí (Rua Professora Raquel Carderelli, 26 - Anhangabaú) com OpenStreetMap
+    const jundiaiCoords = [-23.1955, -46.8920];
+
+    const map = L.map('map', {
+      center: jundiaiCoords,
+      zoom: 11,
+      scrollWheelZoom: false
+    });
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19
+    }).addTo(map);
+
+    const iconClinic = L.divIcon({
+      className: 'custom-icon-clinic',
+      html: `<div style="background-color: #0d9488; width: 18px; height: 18px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.35);"></div>`,
+      iconSize: [18, 18],
+      iconAnchor: [9, 9]
+    });
+
+    L.marker(jundiaiCoords, { icon: iconClinic })
+      .addTo(map)
+      .bindPopup('<b>Vitta Santé</b><br>Rua Profª Raquel Carderelli, 26 - Anhangabaú, Jundiaí/SP')
+      .openPopup();
+
+    // Raio de 15 km em Jundiaí
+    L.circle(jundiaiCoords, {
+      color: '#0d9488',
+      fillColor: '#0d9488',
+      fillOpacity: 0.16,
+      weight: 2.5,
+      radius: 15000
+    }).addTo(map);
+  </script>
+</body>
+</html>

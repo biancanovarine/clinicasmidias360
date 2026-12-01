@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSmile | Dashboard Executivo de Performance</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome 6 CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        teal: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                            950: '#042f2e',
+                        },
+                        amber: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                            900: '#78350f',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Chart.js CDN, Annotation Plugin & DataLabels Plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+
+    <!-- Leaflet.js CDN for Interactive Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        @media print {
+            .no-print { display: none !important; }
+            body { background-color: #ffffff; }
+            .print-card { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
+            #monthlyBreakdownContainer { display: block !important; }
+        }
+
+        .gradient-teal {
+            background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+        }
+        
+        .gradient-amber {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        #geoMap {
+            width: 100%;
+            height: 400px;
+            border-radius: 1.5rem;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 pb-16">
+
+    <!-- Navigation Bar (Header Fixo) -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-xs px-4 sm:px-8 py-4 mb-8">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            
+            <div class="flex items-center space-x-4">
+                <div class="w-12 h-12 rounded-2xl bg-teal-600/10 text-teal-700 flex items-center justify-center font-bold text-xl border border-teal-500/20 shadow-xs">
+                    DS
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">DSmile</h1>
+                        <span class="bg-teal-100 text-teal-800 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-teal-200">Odontologia Especializada</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">Relatório Executivo de Performance de Mídia • Início em 30/04/2026 (7 meses completos de campanha ativa)</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <!-- Google Partner Badge -->
+                <div class="flex items-center gap-2 bg-slate-50 border border-slate-200/80 px-3 py-1.5 rounded-xl">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                    </svg>
+                    <div class="text-left">
+                        <div class="text-[10px] uppercase font-bold tracking-wider text-slate-400 leading-none">Google</div>
+                        <div class="text-xs font-bold text-slate-700 leading-none">Partner</div>
+                    </div>
+                </div>
+
+                <!-- Doctoralia Badge -->
+                <div class="flex items-center gap-2.5 bg-teal-50/80 border border-teal-200/80 px-3 py-1.5 rounded-xl">
+                    <div class="text-teal-700 font-extrabold text-sm tracking-tight">doctoralia</div>
+                    <div class="flex items-center text-teal-600">
+                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-8 space-y-8">
+
+        <!-- Sub-header Metadata Bar -->
+        <div class="bg-white rounded-[2rem] p-5 sm:p-6 shadow-sm border border-slate-200/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 print-card">
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="inline-flex items-center gap-2 bg-teal-50 text-teal-900 px-4 py-2 rounded-full text-xs font-extrabold border border-teal-200">
+                    <i class="fa-regular fa-calendar-check text-teal-600"></i>
+                    Início da Campanha: <span class="text-teal-700">30/04/2026 a 30/11/2026</span> • <span class="bg-teal-600 text-white px-2 py-0.5 rounded-full text-[11px]">7 meses completos</span>
+                </div>
+                <div class="inline-flex items-center gap-2 bg-slate-100 text-slate-800 px-4 py-2 rounded-full text-xs font-bold border border-slate-200">
+                    <i class="fa-solid fa-briefcase text-slate-600"></i>
+                    Plano Atual: <span class="text-slate-950 font-black">R$ 3.000/mês</span> <span class="text-slate-500 font-medium">(R$ 2.100 Ads + R$ 900 Gestão)</span>
+                </div>
+            </div>
+
+            <button onclick="window.print()" class="no-print inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-all duration-200 shadow-sm active:scale-95">
+                <i class="fa-solid fa-file-pdf"></i>
+                Exportar Relatório
+            </button>
+        </div>
+
+        <!-- SEÇÃO 1: Alcance dos Anúncios no Google Ads -->
+        <section class="space-y-6">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Atração Ativa & Constância em São Paulo</span>
+                <h2 class="text-2xl font-black text-slate-900 tracking-tight">1. Alcance dos Anúncios no Google Ads</h2>
+                <p class="text-slate-600 text-sm mt-1 max-w-4xl">
+                    Captação contínua de pacientes no Itaim Bibi e raio de 7km em busca de odontologia, cirurgia bucomaxilofacial, odontopediatria e procedimentos especializados.
+                </p>
+            </div>
+
+            <!-- Top 6 KPI Cards (CPC posicionado no último quadro) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+                
+                <!-- Card 1: Impressões Totais -->
+                <div class="bg-white rounded-[2rem] p-5 shadow-sm border border-slate-200/60 hover:border-teal-500/40 transition-all print-card">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Impressões Totais</span>
+                        <div class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600">
+                            <i class="fa-solid fa-eye text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-black text-slate-900 tracking-tight">185.407</div>
+                    <p class="text-[11px] text-slate-500 mt-2 font-medium">Média de ~26.487 exibições/mês</p>
+                </div>
+
+                <!-- Card 2: Cliques no Google -->
+                <div class="bg-white rounded-[2rem] p-5 shadow-sm border border-slate-200/60 hover:border-teal-500/40 transition-all print-card">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Cliques no Google</span>
+                        <div class="w-8 h-8 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600">
+                            <i class="fa-solid fa-arrow-pointer text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-black text-teal-700 tracking-tight">6.504</div>
+                    <p class="text-[11px] text-slate-500 mt-2 font-medium">Média de ~929 visitas/mês</p>
+                </div>
+
+                <!-- Card 3: CTR (Taxa de Cliques) -->
+                <div class="bg-amber-500 text-white rounded-[2rem] p-5 shadow-md border border-amber-600/20 relative overflow-hidden print-card">
+                    <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-amber-400/30 rounded-full blur-xl pointer-events-none"></div>
+                    <div class="flex items-center justify-between text-amber-100 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-100">CTR Consolidado</span>
+                        <div class="w-8 h-8 rounded-xl bg-amber-600/40 flex items-center justify-center text-white">
+                            <i class="fa-solid fa-chart-line text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-black tracking-tight">3,51%</div>
+                    <p class="text-[11px] text-amber-100 mt-2 font-medium">▲ Acima da Média Saúde (3,17%)</p>
+                </div>
+
+                <!-- Card 4: Acessos Perfil Doctoralia -->
+                <div class="bg-white rounded-[2rem] p-5 shadow-sm border border-slate-200/60 hover:border-teal-500/40 transition-all print-card">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Acessos Doctoralia</span>
+                        <div class="w-8 h-8 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600">
+                            <i class="fa-solid fa-user-doctor text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-black text-slate-900 tracking-tight">7.162</div>
+                    <div class="mt-2 flex items-center gap-1.5">
+                        <span class="bg-teal-100 text-teal-900 text-[10px] font-extrabold px-2 py-0.5 rounded-md">🎯 90,8% do Google Ads</span>
+                    </div>
+                </div>
+
+                <!-- Card 5: Clique no Telefone -->
+                <div class="bg-white rounded-[2rem] p-5 shadow-sm border border-slate-200/60 hover:border-emerald-500/40 transition-all print-card">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Clique no Telefone</span>
+                        <div class="w-8 h-8 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+                            <i class="fa-solid fa-phone text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-black text-emerald-600 tracking-tight">854</div>
+                    <p class="text-[11px] text-emerald-800 mt-2 font-bold">Média ~122/mês <span class="text-slate-500 font-normal">(antes: 26/mês)</span></p>
+                </div>
+
+                <!-- Card 6 (Último Quadro): CPC Médio -->
+                <div class="bg-white rounded-[2rem] p-5 shadow-sm border border-teal-500/30 hover:border-teal-500/60 transition-all print-card">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-teal-700">CPC Médio</span>
+                        <div class="w-8 h-8 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600">
+                            <i class="fa-solid fa-hand-holding-dollar text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-black text-slate-900 tracking-tight">R$ 2,97</div>
+                    <p class="text-[11px] text-slate-500 mt-2 font-medium">Altamente competitivo no Itaim Bibi</p>
+                </div>
+
+            </div>
+
+            <!-- Gráfico de Evolução Mensal: Impressões e Cliques (Maio a Novembro) -->
+            <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-slate-200/60 space-y-4 print-card">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-11 h-11 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center text-lg border border-teal-200/60 shrink-0">
+                            <i class="fa-solid fa-chart-area"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-black text-slate-900 tracking-tight">Evolução Mensal de Impressões & Cliques (Maio a Novembro)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                Presença constante nas pesquisas do Itaim Bibi ao longo dos 7 meses, com retomada de volume de impressões e cliques em Novembro (24.795 impressões e 776 cliques).
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-4 text-xs font-bold bg-slate-50 px-4 py-2 rounded-xl border border-slate-200/70 self-start md:self-auto flex-wrap">
+                        <span class="flex items-center gap-2 text-teal-800">
+                            <span class="w-3.5 h-3.5 rounded-md bg-teal-600 inline-block"></span> Impressões
+                        </span>
+                        <span class="flex items-center gap-2 text-amber-700">
+                            <span class="w-3.5 h-3.5 rounded-md bg-amber-500 inline-block"></span> Cliques
+                        </span>
+                        <span class="flex items-center gap-1.5 text-rose-700">
+                            <span class="w-4 h-0.5 border-t-2 border-dashed border-rose-600 inline-block"></span> Redução R$ 4k → R$ 3k (Out)
+                        </span>
+                    </div>
+                </div>
+
+                <div class="relative h-72 sm:h-80 w-full pt-2">
+                    <canvas id="monthlyReachChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO ANTES E DEPOIS: Transformação de Visibilidade (Com Médias por Fase de Investimento) -->
+        <section class="p-6 sm:p-8 rounded-[2.5rem] bg-gradient-to-br from-teal-950 via-slate-900 to-slate-950 text-white shadow-2xl border-2 border-teal-500/40 relative overflow-hidden print-card">
+            <div class="absolute -right-16 -top-16 w-80 h-80 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-lg shadow-md">
+                        🚀
+                    </span>
+                    <div>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-amber-400 bg-amber-400/10 px-2.5 py-0.5 rounded-md border border-amber-400/20">
+                            Antes e Depois • Comparativo por Fase de Investimento
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight mt-0.5">Transformação de Visibilidade: Antes vs. Depois da Mídia</h2>
+                    </div>
+                </div>
+                <span class="bg-teal-500/20 text-teal-300 border border-teal-500/40 text-xs font-extrabold px-4 py-1.5 rounded-full">
+                    7.162 Acessos Totais no Perfil (+323% na Média Mensal)
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-6">
+                <!-- Card 1: Antes -->
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                        <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Cenário Anterior (3 Meses Pré-Mídias)</span>
+                        <div class="text-3xl font-black text-slate-300 mt-1">242 <span class="text-xs font-normal text-slate-400">acessos/mês</span></div>
+                        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                            Visibilidade restrita ao tráfego orgânico local, enquanto os acionamentos telefônicos ficavam na média de apenas <strong>26 ligações/mês</strong>.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-white/10 text-[11px] text-slate-400 font-semibold">
+                        Baseline histórico: ~726 acessos em 3 meses
+                    </div>
+                </div>
+
+                <!-- Card 2: Fase 1 (Mai - Set | Investimento R$ 4.000/mês) -->
+                <div class="bg-teal-900/40 border-2 border-teal-400/50 rounded-2xl p-5 flex flex-col justify-between relative">
+                    <div>
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] uppercase font-bold tracking-wider text-teal-300">Fase 1 • Mai a Set (R$ 4.000/mês)</span>
+                            <span class="bg-teal-500/20 text-teal-200 text-[9px] font-black px-2 py-0.5 rounded-md">+382%</span>
+                        </div>
+                        <div class="text-3xl font-black text-white mt-1.5">1.166 <span class="text-xs font-normal text-teal-200">acessos/mês</span></div>
+                        <p class="text-xs text-teal-100/90 mt-2 leading-relaxed">
+                            Média sustentada nos 5 primeiros meses de campanha (<strong>5.830 acessos acumulados até Setembro</strong>), consolidando a DSmile no topo das buscas do Itaim Bibi.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-teal-500/30 text-[11px] text-amber-300 font-extrabold">
+                        ▲ Quase 5x o volume mensal anterior à campanha
+                    </div>
+                </div>
+
+                <!-- Card 3: Fase 2 (Out - Nov | Investimento Ajustado R$ 3.000/mês) -->
+                <div class="bg-gradient-to-br from-amber-500/15 to-amber-600/10 border-2 border-amber-400/60 rounded-2xl p-5 flex flex-col justify-between relative">
+                    <div>
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] uppercase font-bold tracking-wider text-amber-300">Fase 2 • Out e Nov (R$ 3.000/mês)</span>
+                            <span class="bg-emerald-500/20 text-emerald-300 text-[9px] font-black px-2 py-0.5 rounded-md">+175% vs Antes</span>
+                        </div>
+                        <div class="text-3xl font-black text-amber-400 mt-1.5">666 <span class="text-xs font-normal text-slate-300">acessos/mês</span></div>
+                        <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+                            Mesmo após a redução do orçamento mensal de R$ 4 mil para R$ 3 mil (<strong>1.332 acessos no bimestre</strong>), mantemos quase o <strong>triplo da média pré-Mídias</strong> com foco em qualificação de lead.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-amber-400/20 text-[11px] text-emerald-300 font-bold">
+                        🎯 Total Geral: 7.162 acessos (média ~1.023/mês)
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 2: Tabela Executiva de Campanhas + Botão Expansível para Detalhamento Mensal -->
+        <section class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-slate-200/60 space-y-6 print-card">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Detalhamento Por Frente Odontológica</span>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight">2. Tabela de Desempenho de Campanhas</h2>
+                </div>
+
+                <div class="flex items-center gap-3 flex-wrap">
+                    <span class="text-xs text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl font-medium">
+                        Consolidado 30/04 a 30/11/2026
+                    </span>
+                    <button id="toggleMonthlyBtn" onclick="toggleMonthlyDetails()" class="no-print inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-sm cursor-pointer">
+                        <i id="toggleIcon" class="fa-solid fa-chevron-down"></i>
+                        <span id="toggleText">Ver Detalhamento por Mês</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabela Consolidada Total -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px] font-bold">
+                            <th class="py-3.5 px-4 bg-slate-50 rounded-l-xl">Campanha</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right">Impressões</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right">Cliques</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right">CTR</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right">CPC Médio</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right">Top Page (% Sup.)</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right rounded-r-xl">1ª Posição Abs.</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
+                        
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-4 font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+                                Odontologia
+                            </td>
+                            <td class="py-4 px-4 text-right">132.406</td>
+                            <td class="py-4 px-4 text-right font-semibold text-slate-900">4.671</td>
+                            <td class="py-4 px-4 text-right font-bold text-teal-600">3,53%</td>
+                            <td class="py-4 px-4 text-right font-bold text-slate-900">R$ 2,73</td>
+                            <td class="py-4 px-4 text-right font-bold text-teal-700">61,16%</td>
+                            <td class="py-4 px-4 text-right">19,11%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-4 font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                                Serviços / Procedimentos
+                            </td>
+                            <td class="py-4 px-4 text-right">36.481</td>
+                            <td class="py-4 px-4 text-right font-semibold text-slate-900">827</td>
+                            <td class="py-4 px-4 text-right text-slate-700">2,27%</td>
+                            <td class="py-4 px-4 text-right font-bold text-slate-900">R$ 3,57</td>
+                            <td class="py-4 px-4 text-right font-bold text-indigo-700">61,93%</td>
+                            <td class="py-4 px-4 text-right">17,57%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50/80 transition-colors bg-emerald-50/30">
+                            <td class="py-4 px-4 font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                                Buco Maxilo
+                            </td>
+                            <td class="py-4 px-4 text-right">7.915</td>
+                            <td class="py-4 px-4 text-right font-semibold text-slate-900">502</td>
+                            <td class="py-4 px-4 text-right font-bold text-emerald-700">6,34%</td>
+                            <td class="py-4 px-4 text-right font-bold text-slate-900">R$ 3,65</td>
+                            <td class="py-4 px-4 text-right font-bold text-emerald-700">75,87%</td>
+                            <td class="py-4 px-4 text-right font-bold text-emerald-700">35,78%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50/80 transition-colors bg-teal-50/20">
+                            <td class="py-4 px-4 font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-cyan-600"></span>
+                                Odontopediatria
+                            </td>
+                            <td class="py-4 px-4 text-right">8.312</td>
+                            <td class="py-4 px-4 text-right font-semibold text-slate-900">465</td>
+                            <td class="py-4 px-4 text-right font-bold text-cyan-700">5,59%</td>
+                            <td class="py-4 px-4 text-right font-bold text-slate-900">R$ 3,52</td>
+                            <td class="py-4 px-4 text-right font-bold text-cyan-700">77,90%</td>
+                            <td class="py-4 px-4 text-right">25,33%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50/80 transition-colors bg-amber-50/30">
+                            <td class="py-4 px-4 font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                Institucional
+                            </td>
+                            <td class="py-4 px-4 text-right">293</td>
+                            <td class="py-4 px-4 text-right font-semibold text-slate-900">39</td>
+                            <td class="py-4 px-4 text-right font-bold text-amber-600">13,31%</td>
+                            <td class="py-4 px-4 text-right font-bold text-slate-900">R$ 4,95</td>
+                            <td class="py-4 px-4 text-right font-bold text-amber-700">82,48%</td>
+                            <td class="py-4 px-4 text-right font-bold text-amber-700">73,90%</td>
+                        </tr>
+
+                        <tr class="bg-slate-900 text-white font-bold rounded-xl">
+                            <td class="py-4 px-4 rounded-l-xl">Total Consolidado</td>
+                            <td class="py-4 px-4 text-right">185.407</td>
+                            <td class="py-4 px-4 text-right text-teal-300">6.504</td>
+                            <td class="py-4 px-4 text-right text-amber-300">3,51%</td>
+                            <td class="py-4 px-4 text-right text-teal-200">R$ 2,97</td>
+                            <td class="py-4 px-4 text-right">62,72%</td>
+                            <td class="py-4 px-4 text-right rounded-r-xl">19,88%</td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Container Expansível: Detalhamento por Mês (Oculto por padrão, abre ao clicar no botão) -->
+            <div id="monthlyBreakdownContainer" class="hidden pt-6 border-t border-slate-200 space-y-4">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <h4 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-table-list text-teal-600"></i>
+                        Detalhamento Mensal Completo por Campanha (Maio a Novembro/2026)
+                    </h4>
+                    <span class="text-[11px] text-slate-500 font-medium">Ordenado cronologicamente por mês</span>
+                </div>
+
+                <div class="overflow-x-auto bg-slate-50/70 rounded-2xl border border-slate-200/80 p-2">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px] font-bold">
+                                <th class="py-2.5 px-3 bg-white rounded-l-lg">Mês</th>
+                                <th class="py-2.5 px-3 bg-white">Campanha</th>
+                                <th class="py-2.5 px-3 bg-white text-right">Impressões</th>
+                                <th class="py-2.5 px-3 bg-white text-right">Cliques</th>
+                                <th class="py-2.5 px-3 bg-white text-right">CTR</th>
+                                <th class="py-2.5 px-3 bg-white text-right">CPC Médio</th>
+                                <th class="py-2.5 px-3 bg-white text-right">Top Page</th>
+                                <th class="py-2.5 px-3 bg-white text-right">1ª Pos. Abs.</th>
+                                <th class="py-2.5 px-3 bg-white text-right rounded-r-lg">Parcela Impr.</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200/60 font-medium text-slate-700">
+                            <!-- Maio -->
+                            <tr class="bg-slate-100/60"><td class="py-2 px-3 font-bold text-slate-900">Maio/26</td><td class="py-2 px-3 font-semibold">Odontologia</td><td class="py-2 px-3 text-right">40.269</td><td class="py-2 px-3 text-right font-bold">1.457</td><td class="py-2 px-3 text-right">3,62%</td><td class="py-2 px-3 text-right">R$ 2,71</td><td class="py-2 px-3 text-right">55,79%</td><td class="py-2 px-3 text-right">19,38%</td><td class="py-2 px-3 text-right">&lt; 10%</td></tr>
+                            <tr class="bg-slate-100/60"><td class="py-2 px-3 text-slate-400">Maio/26</td><td class="py-2 px-3 font-semibold">Odontopediatria</td><td class="py-2 px-3 text-right">174</td><td class="py-2 px-3 text-right">7</td><td class="py-2 px-3 text-right">4,02%</td><td class="py-2 px-3 text-right">R$ 2,18</td><td class="py-2 px-3 text-right">62,26%</td><td class="py-2 px-3 text-right">10,06%</td><td class="py-2 px-3 text-right">&lt; 10%</td></tr>
+                            <tr class="bg-slate-100/60"><td class="py-2 px-3 text-slate-400">Maio/26</td><td class="py-2 px-3 font-semibold">Buco Maxilo</td><td class="py-2 px-3 text-right">156</td><td class="py-2 px-3 text-right">3</td><td class="py-2 px-3 text-right">1,92%</td><td class="py-2 px-3 text-right">R$ 2,93</td><td class="py-2 px-3 text-right">50,74%</td><td class="py-2 px-3 text-right">5,88%</td><td class="py-2 px-3 text-right">&lt; 10%</td></tr>
+                            <tr class="bg-slate-100/60"><td class="py-2 px-3 text-slate-400">Maio/26</td><td class="py-2 px-3 font-semibold">Institucional</td><td class="py-2 px-3 text-right">20</td><td class="py-2 px-3 text-right">4</td><td class="py-2 px-3 text-right">20,00%</td><td class="py-2 px-3 text-right">R$ 4,45</td><td class="py-2 px-3 text-right">47,37%</td><td class="py-2 px-3 text-right">47,37%</td><td class="py-2 px-3 text-right">35,19%</td></tr>
+
+                            <!-- Junho -->
+                            <tr><td class="py-2 px-3 font-bold text-slate-900">Junho/26</td><td class="py-2 px-3 font-semibold">Odontologia</td><td class="py-2 px-3 text-right">35.191</td><td class="py-2 px-3 text-right font-bold">1.125</td><td class="py-2 px-3 text-right">3,20%</td><td class="py-2 px-3 text-right">R$ 2,30</td><td class="py-2 px-3 text-right">61,62%</td><td class="py-2 px-3 text-right">17,56%</td><td class="py-2 px-3 text-right">&lt; 10%</td></tr>
+                            <tr><td class="py-2 px-3 text-slate-400">Junho/26</td><td class="py-2 px-3 font-semibold">Buco Maxilo</td><td class="py-2 px-3 text-right">198</td><td class="py-2 px-3 text-right">7</td><td class="py-2 px-3 text-right">3,54%</td><td class="py-2 px-3 text-right">R$ 1,54</td><td class="py-2 px-3 text-right">55,06%</td><td class="py-2 px-3 text-right">9,49%</td><td class="py-2 px-3 text-right">&lt; 10%</td></tr>
+                            <tr><td class="py-2 px-3 text-slate-400">Junho/26</td><td class="py-2 px-3 font-semibold">Odontopediatria</td><td class="py-2 px-3 text-right">82</td><td class="py-2 px-3 text-right">3</td><td class="py-2 px-3 text-right">3,66%</td><td class="py-2 px-3 text-right">R$ 2,06</td><td class="py-2 px-3 text-right">54,29%</td><td class="py-2 px-3 text-right">8,57%</td><td class="py-2 px-3 text-right">&lt; 10%</td></tr>
+                            <tr><td class="py-2 px-3 text-slate-400">Junho/26</td><td class="py-2 px-3 font-semibold">Institucional</td><td class="py-2 px-3 text-right">30</td><td class="py-2 px-3 text-right">5</td><td class="py-2 px-3 text-right">16,67%</td><td class="py-2 px-3 text-right">R$ 2,60</td><td class="py-2 px-3 text-right">75,00%</td><td class="py-2 px-3 text-right">60,00%</td><td class="py-2 px-3 text-right">37,74%</td></tr>
+
+                            <!-- Julho -->
+                            <tr class="bg-slate-100/60"><td class="py-2 px-3 font-bold text-slate-900">Julho/26</td><td class="py-2 px-3 font-semibold">Buco Maxilo</td><td class="py-2 px-3 text-right">5.535</td><td class="py-2 px-3 text-right font-bold">375</td><td class="py-2 px-3 text-right">6,78%</td><td class="py-2 px-3 text-right">R$ 3,63</td><td class="py-2 px-3 text-right">78,46%</td><td class="py-2 px-3 text-right">39,20%</td><td class="py-2 px-3 text-right">13,86%</td></tr>
+                            <tr class="bg-slate-100/60"><td class="py-2 px-3 text-slate-400">Julho/26</td><td class="py-2 px-3 font-semibold">Odontologia</td><td class="py-2 px-3 text-right">7.577</td><td class="py-2 px-3 text-right font-bold">274</td><td class="py-2 px-3 text-right">3,62%</td><td class="py-2 px-3 text-right">R$ 2,39</td><td class="py-2 px-3 text-right">61,43%</td><td class="py-2 px-3 text-right">19,14%</td><td class="py-2 px-3 text-right">&lt; 10%</td></tr>
+                            <tr class="bg-slate-100/60"><td class="py-2 px-3 text-slate-400">Julho/26</td><td class="py-2 px-3 font-semibold">Serviços / Procedimentos</td><td class="py-2 px-3 text-right">8.026</td><td class="py-2 px-3 text-right">171</td><td class="py-2 px-3 text-right">2,13%</td><td class="py-2 px-3 text-right">R$ 3,88</td><td class="py-2 px-3 text-right">54,64%</td><td class="py-2 px-3 text-right">14,21%</td><td class="py-2 px-3 text-right">11,93%</td></tr>
+                            <tr class="bg-slate-100/60"><td class="py-2 px-3 text-slate-400">Julho/26</td><td class="py-2 px-3 font-semibold">Odontopediatria</td><td class="py-2 px-3 text-right">1.961</td><td class="py-2 px-3 text-right">118</td><td class="py-2 px-3 text-right">6,02%</td><td class="py-2 px-3 text-right">R$ 3,56</td><td class="py-2 px-3 text-right">77,64%</td><td class="py-2 px-3 text-right">26,73%</td><td class="py-2 px-3 text-right">&lt; 10%</td></tr>
+                            <tr class="bg-slate-100/60"><td class="py-2 px-3 text-slate-400">Julho/26</td><td class="py-2 px-3 font-semibold">Institucional</td><td class="py-2 px-3 text-right">71</td><td class="py-2 px-3 text-right">11</td><td class="py-2 px-3 text-right">15,49%</td><td class="py-2 px-3 text-right">R$ 4,09</td><td class="py-2 px-3 text-right">78,00%</td><td class="py-2 px-3 text-right">74,00%</td><td class="py-2 px-3 text-right">37,88%</td></tr>
+
+                            <!-- Agosto -->
+                            <tr><td class="py-2 px-3 font-bold text-slate-900">Agosto/26</td><td class="py-2 px-3 font-semibold">Serviços / Procedimentos</td><td class="py-2 px-3 text-right">17.283</td><td class="py-2 px-3 text-right font-bold">374</td><td class="py-2 px-3 text-right">2,16%</td><td class="py-2 px-3 text-right">R$ 3,65</td><td class="py-2 px-3 text-right">59,93%</td><td class="py-2 px-3 text-right">15,70%</td><td class="py-2 px-3 text-right">15,83%</td></tr>
+                            <tr><td class="py-2 px-3 text-slate-400">Agosto/26</td><td class="py-2 px-3 font-semibold">Odontopediatria</td><td class="py-2 px-3 text-right">4.166</td><td class="py-2 px-3 text-right font-bold">238</td><td class="py-2 px-3 text-right">5,71%</td><td class="py-2 px-3 text-right">R$ 3,57</td><td class="py-2 px-3 text-right">78,39%</td><td class="py-2 px-3 text-right">24,46%</td><td class="py-2 px-3 text-right">15,47%</td></tr>
+                            <tr><td class="py-2 px-3 text-slate-400">Agosto/26</td><td class="py-2 px-3 font-semibold">Buco Maxilo</td><td class="py-2 px-3 text-right">2.026</td><td class="py-2 px-3 text-right">117</td><td class="py-2 px-3 text-right">5,77%</td><td class="py-2 px-3 text-right">R$ 3,84</td><td class="py-2 px-3 text-right">72,77%</td><td class="py-2 px-3 text-right">31,32%</td><td class="py-2 px-3 text-right">10,95%</td></tr>
+                            <tr><td class="py-2 px-3 text-slate-400">Agosto/26</td><td class="py-2 px-3 font-semibold">Institucional</td><td class="py-2 px-3 text-right">85</td><td class="py-2 px-3 text-right">10</td><td class="py-2 px-3 text-right">11,76%</td><td class="py-2 px-3 text-right">R$ 5,90</td><td class="py-2 px-3 text-right">83,02%</td><td class="py-2 px-3 text-right">77,36%</td><td class="py-2 px-3 text-right">64,63%</td></tr>
+
+                            <!-- Setembro -->
+                            <tr class="bg-slate-100/60"><td class="py-2 px-3 font-bold text-slate-900">Setembro/26</td><td class="py-2 px-3 font-semibold">Odontologia</td><td class="py-2 px-3 text-right">16.572</td><td class="py-2 px-3 text-right font-bold">613</td><td class="py-2 px-3 text-right">3,70%</td><td class="py-2 px-3 text-right">R$ 2,90</td><td class="py-2 px-3 text-right">58,63%</td><td class="py-2 px-3 text-right">17,28%</td><td class="py-2 px-3 text-right">&lt; 10%</td></tr>
+                            <tr class="bg-slate-100/60"><td class="py-2 px-3 text-slate-400">Setembro/26</td><td class="py-2 px-3 font-semibold">Serviços / Procedimentos</td><td class="py-2 px-3 text-right">5.675</td><td class="py-2 px-3 text-right">139</td><td class="py-2 px-3 text-right">2,45%</td><td class="py-2 px-3 text-right">R$ 3,62</td><td class="py-2 px-3 text-right">68,94%</td><td class="py-2 px-3 text-right">18,54%</td><td class="py-2 px-3 text-right">15,40%</td></tr>
+                            <tr class="bg-slate-100/60"><td class="py-2 px-3 text-slate-400">Setembro/26</td><td class="py-2 px-3 font-semibold">Odontopediatria</td><td class="py-2 px-3 text-right">1.929</td><td class="py-2 px-3 text-right">99</td><td class="py-2 px-3 text-right">5,13%</td><td class="py-2 px-3 text-right">R$ 3,47</td><td class="py-2 px-3 text-right">79,54%</td><td class="py-2 px-3 text-right">27,86%</td><td class="py-2 px-3 text-right">19,80%</td></tr>
+                            <tr class="bg-slate-100/60"><td class="py-2 px-3 text-slate-400">Setembro/26</td><td class="py-2 px-3 font-semibold">Institucional</td><td class="py-2 px-3 text-right">78</td><td class="py-2 px-3 text-right">9</td><td class="py-2 px-3 text-right">11,54%</td><td class="py-2 px-3 text-right">R$ 6,48</td><td class="py-2 px-3 text-right">95,83%</td><td class="py-2 px-3 text-right">79,17%</td><td class="py-2 px-3 text-right">55,81%</td></tr>
+
+                            <!-- Outubro -->
+                            <tr><td class="py-2 px-3 font-bold text-slate-900">Outubro/26</td><td class="py-2 px-3 font-semibold">Odontologia</td><td class="py-2 px-3 text-right">12.208</td><td class="py-2 px-3 text-right font-bold">530</td><td class="py-2 px-3 text-right">4,34%</td><td class="py-2 px-3 text-right">R$ 3,98</td><td class="py-2 px-3 text-right">66,96%</td><td class="py-2 px-3 text-right">28,32%</td><td class="py-2 px-3 text-right">&lt; 10%</td></tr>
+                            <tr><td class="py-2 px-3 text-slate-400">Outubro/26</td><td class="py-2 px-3 font-semibold">Serviços / Procedimentos</td><td class="py-2 px-3 text-right">1.294</td><td class="py-2 px-3 text-right">39</td><td class="py-2 px-3 text-right">3,01%</td><td class="py-2 px-3 text-right">R$ 3,20</td><td class="py-2 px-3 text-right">71,34%</td><td class="py-2 px-3 text-right">23,48%</td><td class="py-2 px-3 text-right">33,05%</td></tr>
+                            <tr><td class="py-2 px-3 text-slate-400">Outubro/26</td><td class="py-2 px-3 font-semibold">Institucional</td><td class="py-2 px-3 text-right">6</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0,00%</td><td class="py-2 px-3 text-right">--</td><td class="py-2 px-3 text-right">100,00%</td><td class="py-2 px-3 text-right">100,00%</td><td class="py-2 px-3 text-right">10,34%</td></tr>
+
+                            <!-- Novembro -->
+                            <tr class="bg-slate-100/60"><td class="py-2 px-3 font-bold text-slate-900">Novembro/26</td><td class="py-2 px-3 font-semibold">Odontologia</td><td class="py-2 px-3 text-right">20.589</td><td class="py-2 px-3 text-right font-bold">672</td><td class="py-2 px-3 text-right">3,26%</td><td class="py-2 px-3 text-right">R$ 2,46</td><td class="py-2 px-3 text-right">69,37%</td><td class="py-2 px-3 text-right">17,21%</td><td class="py-2 px-3 text-right">&lt; 10%</td></tr>
+                            <tr class="bg-slate-100/60"><td class="py-2 px-3 text-slate-400">Novembro/26</td><td class="py-2 px-3 font-semibold">Serviços / Procedimentos</td><td class="py-2 px-3 text-right">4.203</td><td class="py-2 px-3 text-right">104</td><td class="py-2 px-3 text-right">2,47%</td><td class="py-2 px-3 text-right">R$ 2,87</td><td class="py-2 px-3 text-right">71,74%</td><td class="py-2 px-3 text-right">28,52%</td><td class="py-2 px-3 text-right">35,72%</td></tr>
+                            <tr class="bg-slate-100/60"><td class="py-2 px-3 text-slate-400">Novembro/26</td><td class="py-2 px-3 font-semibold">Institucional</td><td class="py-2 px-3 text-right">3</td><td class="py-2 px-3 text-right">0</td><td class="py-2 px-3 text-right">0,00%</td><td class="py-2 px-3 text-right">--</td><td class="py-2 px-3 text-right">100,00%</td><td class="py-2 px-3 text-right">100,00%</td><td class="py-2 px-3 text-right">&lt; 10%</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 3: Performance de Palavras-Chave Principais (Tabela Limpa) -->
+        <section class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-slate-200/60 print-card">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Mapeamento de Demanda Odontológica</span>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight">3. Performance de Palavras-Chave Principais</h2>
+                </div>
+                <div class="text-xs text-slate-500 font-medium">
+                    Termos de maior volume e engajamento em São Paulo / Itaim Bibi
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px] font-bold">
+                            <th class="py-3 px-4 bg-slate-50 rounded-l-xl">Palavra-Chave / Termo de Pesquisa</th>
+                            <th class="py-3 px-4 bg-slate-50 text-right">Impressões</th>
+                            <th class="py-3 px-4 bg-slate-50 text-right">Cliques</th>
+                            <th class="py-3 px-4 bg-slate-50 text-right rounded-r-xl">CTR (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
+                        
+                        <tr class="bg-teal-50/80 border-l-4 border-teal-600 font-bold text-slate-900">
+                            <td class="py-3.5 px-4">dentistas sp</td>
+                            <td class="py-3.5 px-4 text-right font-black text-slate-900">35.302</td>
+                            <td class="py-3.5 px-4 text-right text-teal-700 font-black">1.216</td>
+                            <td class="py-3.5 px-4 text-right text-teal-800 font-black">3,44%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-bold text-slate-900">
+                            <td class="py-3.5 px-4">dentista</td>
+                            <td class="py-3.5 px-4 text-right font-black text-slate-900">27.618</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-teal-700">905</td>
+                            <td class="py-3.5 px-4 text-right text-slate-800">3,28%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold text-slate-900">
+                            <td class="py-3.5 px-4">odontologico sp</td>
+                            <td class="py-3.5 px-4 text-right">21.307</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-teal-700">740</td>
+                            <td class="py-3.5 px-4 text-right text-slate-800">3,47%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold text-slate-900">
+                            <td class="py-3.5 px-4">dentistas são paulo</td>
+                            <td class="py-3.5 px-4 text-right">11.310</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-teal-700">413</td>
+                            <td class="py-3.5 px-4 text-right text-slate-800">3,65%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold text-slate-900">
+                            <td class="py-3.5 px-4">placa de bruxismo</td>
+                            <td class="py-3.5 px-4 text-right">12.321</td>
+                            <td class="py-3.5 px-4 text-right font-semibold text-slate-800">302</td>
+                            <td class="py-3.5 px-4 text-right text-slate-700">2,45%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-bold text-slate-900 bg-emerald-50/30">
+                            <td class="py-3.5 px-4">cirurgião buco-maxilo-facial são paulo</td>
+                            <td class="py-3.5 px-4 text-right">4.131</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-emerald-700">267</td>
+                            <td class="py-3.5 px-4 text-right font-black text-emerald-700">6,46%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold text-slate-900">
+                            <td class="py-3.5 px-4">dentista sp</td>
+                            <td class="py-3.5 px-4 text-right">5.780</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-teal-700">251</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-teal-800">4,34%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold">
+                            <td class="py-3.5 px-4">clinica de odontologia</td>
+                            <td class="py-3.5 px-4 text-right">6.007</td>
+                            <td class="py-3.5 px-4 text-right font-semibold text-slate-800">189</td>
+                            <td class="py-3.5 px-4 text-right text-slate-700">3,15%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-bold text-slate-900 bg-indigo-50/20">
+                            <td class="py-3.5 px-4">odontopediatras são paulo</td>
+                            <td class="py-3.5 px-4 text-right">2.864</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-indigo-700">187</td>
+                            <td class="py-3.5 px-4 text-right font-black text-indigo-800">6,53%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold">
+                            <td class="py-3.5 px-4">invisalign</td>
+                            <td class="py-3.5 px-4 text-right">15.481</td>
+                            <td class="py-3.5 px-4 text-right font-semibold text-slate-800">172</td>
+                            <td class="py-3.5 px-4 text-right text-slate-700">1,11%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold">
+                            <td class="py-3.5 px-4">clinica de odontologia são paulo</td>
+                            <td class="py-3.5 px-4 text-right">4.039</td>
+                            <td class="py-3.5 px-4 text-right font-semibold text-slate-800">155</td>
+                            <td class="py-3.5 px-4 text-right text-slate-700">3,84%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold">
+                            <td class="py-3.5 px-4">ortodontista sp</td>
+                            <td class="py-3.5 px-4 text-right">3.398</td>
+                            <td class="py-3.5 px-4 text-right font-semibold text-slate-800">123</td>
+                            <td class="py-3.5 px-4 text-right text-slate-700">3,62%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-bold text-slate-900 bg-amber-50/30">
+                            <td class="py-3.5 px-4">implante dentário sp</td>
+                            <td class="py-3.5 px-4 text-right">1.173</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-amber-700">71</td>
+                            <td class="py-3.5 px-4 text-right font-black text-amber-600">6,05%</td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 4: Evolução de Atendimentos na Doctoralia -->
+        <section class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-slate-200/60 space-y-6 print-card">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Estabilidade & Qualificação de Demanda</span>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight">4. Atendimentos no Mês (Evolução Antes vs. Pós-M360)</h2>
+                </div>
+                <div class="text-xs text-slate-500 font-medium bg-slate-100 px-3 py-1.5 rounded-xl self-start md:self-auto">
+                    Histórico Consolidado (Maio a Novembro/2026)
+                </div>
+            </div>
+
+            <!-- Gráfico Vertical Limpo -->
+            <div class="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 sm:p-6">
+                <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Evolução Mensal: Agendamentos Totais vs. Pacientes Novos</span>
+                    <div class="flex items-center gap-4 text-xs font-bold flex-wrap">
+                        <span class="flex items-center gap-1.5 text-teal-700">
+                            <span class="w-3.5 h-3.5 rounded-md bg-teal-600 inline-block"></span> Agendamentos Totais
+                        </span>
+                        <span class="flex items-center gap-1.5 text-amber-700">
+                            <span class="w-3.5 h-3.5 rounded-md bg-amber-500 inline-block"></span> Pacientes Novos
+                        </span>
+                        <span class="flex items-center gap-1.5 text-rose-700">
+                            <span class="w-4 h-0.5 border-t-2 border-dashed border-rose-600 inline-block"></span> Ajuste para R$ 3.000/mês (Out)
+                        </span>
+                    </div>
+                </div>
+                <div class="relative h-72 sm:h-80 w-full">
+                    <canvas id="appointmentsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Contextualização Estratégica: Redução de Investimento vs Qualificação de Lead -->
+            <div class="p-4 rounded-2xl bg-teal-50/80 border border-teal-200 text-xs text-slate-700 flex items-start gap-3">
+                <i class="fa-solid fa-sliders text-teal-600 shrink-0 mt-0.5 text-base"></i>
+                <div>
+                    <strong class="text-teal-950 text-sm block mb-0.5">Otimização de Orçamento & Qualificação de Lead (Outubro e Novembro):</strong>
+                    Com a redução do investimento mensal de <strong>R$ 4.000 para R$ 3.000</strong> a partir de Outubro, ajustamos a estratégia das campanhas para priorizar a <strong>qualificação do lead</strong> (filtrando buscas genéricas e concentrando verba em especialidades e termos de maior intenção de agendamento no Itaim Bibi). O resultado prático já apareceu em <strong>Novembro</strong>, quando a clínica atingiu <strong>110 agendamentos totais</strong> — superando a média histórica pré-Mídias (104) e mantendo a entrada contínua de pacientes novos mesmo com um orçamento 25% mais enxuto.
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 5: Performance Geográfica & Raio de Cobertura -->
+        <section class="space-y-6">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="bg-teal-100 text-teal-800 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
+                        Geolocalização Estratégica
+                    </span>
+                    <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-3 py-1 rounded-full uppercase">
+                        Itaim Bibi, São Paulo - SP (Raio Ativo de 7km)
+                    </span>
+                </div>
+                <h2 class="text-2xl font-black text-slate-900 tracking-tight">5. Performance Geográfica & Raio de Cobertura</h2>
+                <p class="text-xs text-slate-500 mt-1">Hipersegmentação em uma das regiões de maior poder aquisitivo de São Paulo, cobrindo o eixo corporativo e residencial num raio de 7km.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Mapa Interativo Leaflet -->
+                <div class="lg:col-span-2 bg-white rounded-[2rem] p-6 border border-slate-200/80 shadow-sm space-y-4 print-card">
+                    <div class="flex justify-between items-center flex-wrap gap-2">
+                        <div>
+                            <h3 class="font-black text-slate-900 text-base">Sede da Clínica & Área de Atração Premium</h3>
+                            <p class="text-xs text-slate-500">Rua Bandeira Paulista, 726 - Itaim Bibi, São Paulo - SP</p>
+                        </div>
+                        <div class="flex items-center gap-3 text-[10px] font-bold">
+                            <span class="flex items-center gap-1 text-amber-700">
+                                <span class="w-3 h-3 rounded-full bg-amber-500 border border-amber-700 inline-block"></span> Núcleo Imediato (3km)
+                            </span>
+                            <span class="flex items-center gap-1 text-teal-700">
+                                <span class="w-3 h-3 rounded-full bg-teal-500 border border-teal-700 inline-block"></span> Raio de Mídia (7km)
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- MAP CONTAINER -->
+                    <div id="geoMap"></div>
+
+                    <div class="bg-slate-50 border border-slate-200/80 p-3.5 rounded-2xl flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 font-bold text-sm">
+                            📍
+                        </div>
+                        <div class="text-xs text-slate-600">
+                            <p class="font-bold text-slate-900 mb-0.5">Endereço da Clínica:</p>
+                            <p class="text-slate-700 font-medium">Rua Bandeira Paulista, 726 - Itaim Bibi, São Paulo - SP, CEP 04532-002</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detalhamento Geográfico VIP -->
+                <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 rounded-[2rem] p-7 text-white flex flex-col justify-between space-y-6 shadow-xl print-card">
+                    <div class="space-y-4">
+                        <span class="bg-amber-400/20 text-amber-300 text-[10px] font-bold px-3 py-1 rounded-full uppercase border border-amber-400/30">Mapeamento Zona Sul / Oeste SP</span>
+                        <h3 class="text-xl font-black text-white leading-snug">Cobertura Cirúrgica dos Bairros Nobres de SP</h3>
+                        
+                        <div class="space-y-2.5 text-xs">
+                            <div class="bg-teal-900/50 p-3.5 rounded-2xl border border-teal-500/30">
+                                <span class="text-amber-300 font-bold block mb-1">Núcleo Primário (Raio 3km):</span>
+                                <p class="text-slate-300 text-[11px] leading-relaxed">
+                                    Máxima densidade no <strong>Itaim Bibi, Vila Nova Conceição, Jardins, Jardim Europa e Faria Lima</strong>.
+                                </p>
+                            </div>
+
+                            <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700">
+                                <span class="text-teal-300 font-bold block mb-1">Abrangência Expandida (Raio 7km):</span>
+                                <p class="text-slate-300 text-[11px] leading-relaxed">
+                                    Captação ativa em <strong>Moema, Vila Olímpia, Pinheiros, Brooklin, Campo Belo e Paraíso</strong>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-700/80 text-[11px] text-slate-400">
+                        <strong>Eficiência de Raio:</strong> O recorte de 7km a partir da Rua Bandeira Paulista evita dispersão de orçamento e garante conveniência de deslocamento para consultas e retornos odontológicos.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 6: Reputação Digital & Prova Social -->
+        <section class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-slate-200/60 print-card">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Autoridade & Prova Social de Excelência</span>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight">6. Reputação Digital & Prova Social na Doctoralia</h2>
+                </div>
+                <div class="flex items-center gap-1 text-amber-500">
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <span class="text-xs font-bold text-slate-800 ml-1">Nota Máxima 5.0★</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+                <!-- Card 1: Opiniões Acumuladas -->
+                <div class="bg-slate-900 text-white rounded-2xl p-6 flex flex-col justify-center relative overflow-hidden">
+                    <span class="text-xs font-bold uppercase tracking-wider text-teal-400">Patrimônio de Opiniões</span>
+                    <div class="text-4xl font-black text-amber-400 my-2">364</div>
+                    <p class="text-xs text-teal-300 font-semibold">Avaliações Positivas Consolidadas (Nota 5.0★)</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Autoridade consolidada que diferencia a DSmile entre as clínicas odontológicas de referência no Itaim Bibi.</p>
+                </div>
+
+                <!-- Card 2: Novas Opiniões -->
+                <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 text-emerald-900 font-extrabold text-xs uppercase tracking-wider">
+                            <i class="fa-solid fa-arrow-trend-up text-emerald-600"></i>
+                            Novos Depoimentos no Período
+                        </div>
+                        <div class="text-3xl font-black text-emerald-950 mt-2">+32 Novas Opiniões</div>
+                        <p class="text-xs text-emerald-900/90 mt-2 leading-relaxed">
+                            Renovação constante de relatos positivos de pacientes no perfil ao longo dos 7 meses analisados.
+                        </p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-emerald-200 text-[11px] text-emerald-950 font-bold">
+                        🌟 Pilar fundamental para converter os 7.162 visitantes do perfil e os 854 contatos telefônicos em tratamentos fechados.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Rodapé Corporativo Minimalista -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-8 mt-12 text-center text-xs text-slate-400">
+        <div class="pt-8 border-t border-slate-200/80 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2 font-bold text-slate-600">
+                <span>Mídias 360</span>
+                <span>•</span>
+                <span>Doctoralia Partner</span>
+            </div>
+            <p>© 2026 Mídias 360 - Consultoria de Performance e Inteligência de Marketing Médico.</p>
+            <p class="text-[10px] text-slate-400">Relatório exclusivo para uso da clínica DSmile.</p>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMonthlyDetails() {
+            const container = document.getElementById('monthlyBreakdownContainer');
+            const icon = document.getElementById('toggleIcon');
+            const text = document.getElementById('toggleText');
+            
+            if (container.classList.contains('hidden')) {
+                container.classList.remove('hidden');
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+                text.textContent = 'Ocultar Detalhamento por Mês';
+            } else {
+                container.classList.add('hidden');
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+                text.textContent = 'Ver Detalhamento por Mês';
+            }
+        }
+
+        window.onload = function() {
+            // Register Plugins
+            if (typeof ChartDataLabels !== 'undefined') {
+                Chart.register(ChartDataLabels);
+            }
+            if (typeof window['chartjs-plugin-annotation'] !== 'undefined') {
+                Chart.register(window['chartjs-plugin-annotation']);
+            }
+
+            // 1. LEAFLET MAP INITIALIZATION
+            // Rua Bandeira Paulista, 726 - Itaim Bibi, São Paulo - SP (-23.5844, -46.6784)
+            const itaimCoords = [-23.5844, -46.6784];
+            
+            const mapElement = document.getElementById('geoMap');
+            if (mapElement) {
+                const map = L.map('geoMap', {
+                    center: itaimCoords,
+                    zoom: 12,
+                    zoomControl: true,
+                    scrollWheelZoom: false
+                });
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                }).addTo(map);
+
+                // 7km active coverage circle (Itaim Bibi, Moema, Jardins, Pinheiros, Vila Olímpia, Brooklin)
+                const circle7km = L.circle(itaimCoords, {
+                    color: '#0d9488',
+                    fillColor: '#14b8a6',
+                    fillOpacity: 0.22,
+                    radius: 7000,
+                    weight: 2.5
+                }).addTo(map);
+                circle7km.bindPopup("<b>Raio Ativo de Mídia (7km)</b><br>Itaim Bibi, Moema, Jardins, Vila Nova Conceição, Pinheiros, Vila Olímpia e Brooklin.");
+
+                // 3km inner core circle
+                const circle3km = L.circle(itaimCoords, {
+                    color: '#f59e0b',
+                    fillColor: '#fbbf24',
+                    fillOpacity: 0.35,
+                    radius: 3000,
+                    weight: 3
+                }).addTo(map);
+                circle3km.bindPopup("<b>Núcleo Imediato (3km)</b><br>Itaim Bibi, Vila Nova Conceição, Jardim Europa e Faria Lima.");
+
+                const customIcon = L.divIcon({
+                    className: 'custom-div-icon',
+                    html: `<div style="background-color: #0d9488; width: 36px; height: 36px; border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 16px;">🦷</div>`,
+                    iconSize: [36, 36],
+                    iconAnchor: [18, 18]
+                });
+
+                const marker = L.marker(itaimCoords, { icon: customIcon }).addTo(map);
+                marker.bindPopup(`
+                    <div style="font-family: sans-serif; font-size: 12px; padding: 2px;">
+                        <strong style="color: #0d9488; font-size: 13px;">DSmile Odontologia</strong><br>
+                        <span>Rua Bandeira Paulista, 726</span><br>
+                        <span style="color: #64748b;">Itaim Bibi, São Paulo - SP</span>
+                    </div>
+                `).openPopup();
+            }
+
+            // 2. CHART.JS MONTHLY REACH CHART (Impressões e Cliques por Mês - Maio a Novembro)
+            const reachCtxElement = document.getElementById('monthlyReachChart');
+            if (reachCtxElement) {
+                const ctxReach = reachCtxElement.getContext('2d');
+                new Chart(ctxReach, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro'],
+                        datasets: [
+                            {
+                                label: 'Impressões',
+                                data: [40619, 35501, 23170, 23560, 24254, 13508, 24795],
+                                backgroundColor: '#0d9488',
+                                borderRadius: 8,
+                                yAxisID: 'y',
+                                order: 2,
+                                barPercentage: 0.55
+                            },
+                            {
+                                label: 'Cliques',
+                                data: [1471, 1140, 949, 739, 860, 569, 776],
+                                type: 'line',
+                                borderColor: '#f59e0b',
+                                backgroundColor: '#f59e0b',
+                                borderWidth: 3,
+                                pointRadius: 5,
+                                pointHoverRadius: 7,
+                                tension: 0.25,
+                                yAxisID: 'y1',
+                                order: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            datalabels: {
+                                anchor: 'end',
+                                align: 'top',
+                                offset: 2,
+                                formatter: function(value) {
+                                    return value.toLocaleString('pt-BR');
+                                },
+                                font: { family: 'Plus Jakarta Sans', weight: 'bold', size: 10 },
+                                color: function(context) {
+                                    return context.datasetIndex === 1 ? '#b45309' : '#0f766e';
+                                }
+                            },
+                            annotation: {
+                                annotations: {
+                                    octoberBudgetCut: {
+                                        type: 'line',
+                                        xMin: 4.5,
+                                        xMax: 4.5,
+                                        borderColor: '#e11d48',
+                                        borderWidth: 2,
+                                        borderDash: [6, 4],
+                                        label: {
+                                            display: true,
+                                            content: 'Diminuição de investimento (R$ 4 mil → R$ 3 mil)',
+                                            position: 'start',
+                                            backgroundColor: '#ffe4e6',
+                                            color: '#9f1239',
+                                            font: {
+                                                family: 'Plus Jakarta Sans',
+                                                size: 10,
+                                                weight: 'bold'
+                                            },
+                                            padding: 5,
+                                            borderRadius: 6
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                beginAtZero: true,
+                                max: 48000,
+                                ticks: {
+                                    callback: function(value) { return (value / 1000) + 'k'; },
+                                    font: { family: 'Plus Jakarta Sans', size: 11 }
+                                },
+                                grid: { color: '#f1f5f9' }
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                beginAtZero: true,
+                                max: 1800,
+                                grid: { drawOnChartArea: false },
+                                ticks: {
+                                    font: { family: 'Plus Jakarta Sans', size: 11 },
+                                    color: '#b45309'
+                                }
+                            },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            // 3. CHART.JS APPOINTMENTS CHART (ANTES VS PÓS M360)
+            const chartAppElement = document.getElementById('appointmentsChart');
+            if (chartAppElement) {
+                const ctxApp = chartAppElement.getContext('2d');
+                new Chart(ctxApp, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Média 3m Antes', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro'],
+                        datasets: [
+                            {
+                                label: 'Agendamentos Totais',
+                                data: [104, 105, 98, 100, 131, 95, 91, 110],
+                                backgroundColor: [
+                                    '#94a3b8',
+                                    '#0d9488', '#0d9488', '#0d9488', '#0f766e', '#0d9488', '#14b8a6', '#0f766e'
+                                ],
+                                borderRadius: 8,
+                                categoryPercentage: 0.58,
+                                barPercentage: 0.82
+                            },
+                            {
+                                label: 'Pacientes Novos',
+                                data: [12, 12, 9, 18, 17, 14, 10, 12],
+                                backgroundColor: [
+                                    '#fcd34d',
+                                    '#f59e0b', '#f59e0b', '#d97706', '#d97706', '#f59e0b', '#fbbf24', '#f59e0b'
+                                ],
+                                borderRadius: 8,
+                                categoryPercentage: 0.58,
+                                barPercentage: 0.82
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            datalabels: {
+                                anchor: 'end',
+                                align: 'top',
+                                offset: 2,
+                                formatter: function(value) { return value; },
+                                font: { family: 'Plus Jakarta Sans', weight: 'bold', size: 11 },
+                                color: '#1e293b'
+                            },
+                            annotation: {
+                                annotations: {
+                                    octoberCutoff: {
+                                        type: 'line',
+                                        xMin: 5.5,
+                                        xMax: 5.5,
+                                        borderColor: '#e11d48',
+                                        borderWidth: 2,
+                                        borderDash: [6, 4],
+                                        label: {
+                                            display: true,
+                                            content: 'Ajuste para R$ 3k/mês',
+                                            position: 'start',
+                                            backgroundColor: '#ffe4e6',
+                                            color: '#9f1239',
+                                            font: {
+                                                family: 'Plus Jakarta Sans',
+                                                size: 10,
+                                                weight: 'bold'
+                                            },
+                                            padding: 5,
+                                            borderRadius: 6
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 155,
+                                ticks: { stepSize: 30 },
+                                grid: { color: '#f1f5f9' }
+                            },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+        };
+    </script>
+</body>
+</html>

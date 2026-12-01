@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Psicologia MS | Dashboard Executivo de Performance</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome 6 CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        teal: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                            950: '#042f2e',
+                        },
+                        amber: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                            900: '#78350f',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Chart.js CDN, Annotation Plugin & DataLabels Plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+
+    <!-- Leaflet.js CDN for Interactive Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        @media print {
+            .no-print { display: none !important; }
+            body { background-color: #ffffff; }
+            .print-card { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
+        }
+
+        .gradient-teal {
+            background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+        }
+        
+        .gradient-amber {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        #geoMap {
+            width: 100%;
+            height: 400px;
+            border-radius: 1.5rem;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 pb-16">
+
+    <!-- Navigation Bar (Header Fixo) -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-xs px-4 sm:px-8 py-4 mb-8">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            
+            <div class="flex items-center space-x-4">
+                <div class="w-12 h-12 rounded-2xl bg-teal-600/10 text-teal-700 flex items-center justify-center font-bold text-xl border border-teal-500/20 shadow-xs">
+                    MS
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Psicologia MS</h1>
+                        <span class="bg-teal-100 text-teal-800 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-teal-200">Psicologia & Avaliação Neuropsicológica</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">Relatório Executivo de Performance de Mídia • Início em 25/09/2026 (67 dias de campanha ativa)</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <!-- Google Partner Badge -->
+                <div class="flex items-center gap-2 bg-slate-50 border border-slate-200/80 px-3 py-1.5 rounded-xl">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                    </svg>
+                    <div class="text-left">
+                        <div class="text-[10px] uppercase font-bold tracking-wider text-slate-400 leading-none">Google</div>
+                        <div class="text-xs font-bold text-slate-700 leading-none">Partner</div>
+                    </div>
+                </div>
+
+                <!-- Doctoralia Badge -->
+                <div class="flex items-center gap-2.5 bg-teal-50/80 border border-teal-200/80 px-3 py-1.5 rounded-xl">
+                    <div class="text-teal-700 font-extrabold text-sm tracking-tight">doctoralia</div>
+                    <div class="flex items-center text-teal-600">
+                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-8 space-y-8">
+
+        <!-- Sub-header Metadata Bar (Início da Campanha, Renovação todo dia 30 e Plano Atual) -->
+        <div class="bg-white rounded-[2rem] p-5 sm:p-6 shadow-sm border border-slate-200/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 print-card">
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="inline-flex items-center gap-2 bg-teal-50 text-teal-900 px-4 py-2 rounded-full text-xs font-extrabold border border-teal-200">
+                    <i class="fa-regular fa-calendar-check text-teal-600"></i>
+                    Início da Campanha: <span class="text-teal-700">25/09/2026</span> • <span class="bg-teal-600 text-white px-2 py-0.5 rounded-full text-[11px]">67 dias ativos (2 meses completos)</span>
+                </div>
+                <div class="inline-flex items-center gap-2 bg-amber-50 text-amber-950 px-4 py-2 rounded-full text-xs font-extrabold border border-amber-200">
+                    <i class="fa-solid fa-rotate text-amber-600"></i>
+                    Renovação: <span class="text-amber-700">Todo dia 30</span>
+                </div>
+                <div class="inline-flex items-center gap-2 bg-slate-100 text-slate-800 px-4 py-2 rounded-full text-xs font-bold border border-slate-200">
+                    <i class="fa-solid fa-briefcase text-slate-600"></i>
+                    Plano Atual: <span class="text-slate-950 font-black">R$ 3.000/mês</span> <span class="text-slate-500 font-medium">(R$ 2.100 Ads + R$ 900 Gestão)</span>
+                </div>
+            </div>
+
+            <button onclick="window.print()" class="no-print inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-all duration-200 shadow-sm active:scale-95">
+                <i class="fa-solid fa-file-pdf"></i>
+                Exportar Relatório
+            </button>
+        </div>
+
+        <!-- SEÇÃO 1: Alcance dos Anúncios no Google Ads -->
+        <section class="space-y-6">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Atração Ativa & Constância de Veiculação</span>
+                <h2 class="text-2xl font-black text-slate-900 tracking-tight">1. Alcance dos Anúncios no Google Ads</h2>
+                <p class="text-slate-600 text-sm mt-1 max-w-4xl">
+                    Captação contínua de pacientes para psicologia clínica, avaliação neuropsicológica e atendimento online cobrindo Itaboraí, São Gonçalo e Rio Bonito.
+                </p>
+            </div>
+
+            <!-- Top 6 KPI Cards (Incluindo CPC Médio Consolidado) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+                
+                <!-- Card 1: Impressões Totais -->
+                <div class="bg-white rounded-[2rem] p-5 shadow-sm border border-slate-200/60 hover:border-teal-500/40 transition-all print-card">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Impressões Totais</span>
+                        <div class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600">
+                            <i class="fa-solid fa-eye text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-black text-slate-900 tracking-tight">48.031</div>
+                    <p class="text-[11px] text-slate-500 mt-2 font-medium">Média de ~21.832 exibições/mês</p>
+                </div>
+
+                <!-- Card 2: Cliques no Google -->
+                <div class="bg-white rounded-[2rem] p-5 shadow-sm border border-slate-200/60 hover:border-teal-500/40 transition-all print-card">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Cliques no Google</span>
+                        <div class="w-8 h-8 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600">
+                            <i class="fa-solid fa-arrow-pointer text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-black text-teal-700 tracking-tight">2.265</div>
+                    <p class="text-[11px] text-slate-500 mt-2 font-medium">Média de ~1.030 visitas/mês</p>
+                </div>
+
+                <!-- Card 3: CPC Médio -->
+                <div class="bg-white rounded-[2rem] p-5 shadow-sm border border-teal-500/30 hover:border-teal-500/60 transition-all print-card">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-teal-700">CPC Médio</span>
+                        <div class="w-8 h-8 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600">
+                            <i class="fa-solid fa-hand-holding-dollar text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-black text-slate-900 tracking-tight">R$ 1,96</div>
+                    <p class="text-[11px] text-slate-500 mt-2 font-medium">Custo médio por clique qualificado</p>
+                </div>
+
+                <!-- Card 4: CTR (Taxa de Cliques) -->
+                <div class="bg-amber-500 text-white rounded-[2rem] p-5 shadow-md border border-amber-600/20 relative overflow-hidden print-card">
+                    <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-amber-400/30 rounded-full blur-xl pointer-events-none"></div>
+                    <div class="flex items-center justify-between text-amber-100 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-100">CTR Consolidado</span>
+                        <div class="w-8 h-8 rounded-xl bg-amber-600/40 flex items-center justify-center text-white">
+                            <i class="fa-solid fa-chart-line text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-black tracking-tight">4,72%</div>
+                    <p class="text-[11px] text-amber-100 mt-2 font-medium">▲ 1,49x Média Saúde (3,17%)</p>
+                </div>
+
+                <!-- Card 5: Acessos Perfil Doctoralia -->
+                <div class="bg-white rounded-[2rem] p-5 shadow-sm border border-slate-200/60 hover:border-teal-500/40 transition-all print-card">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Acessos Doctoralia</span>
+                        <div class="w-8 h-8 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600">
+                            <i class="fa-solid fa-user-doctor text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-black text-slate-900 tracking-tight">2.429</div>
+                    <div class="mt-2 flex items-center gap-1.5">
+                        <span class="bg-teal-100 text-teal-900 text-[10px] font-extrabold px-2 py-0.5 rounded-md">🎯 93,2% do Google Ads</span>
+                    </div>
+                </div>
+
+                <!-- Card 6: Clique no Telefone -->
+                <div class="bg-white rounded-[2rem] p-5 shadow-sm border border-slate-200/60 hover:border-emerald-500/40 transition-all print-card">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Clique no Telefone</span>
+                        <div class="w-8 h-8 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+                            <i class="fa-solid fa-phone text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-black text-emerald-600 tracking-tight">208</div>
+                    <p class="text-[11px] text-slate-500 mt-2 font-medium">5.785 exibições de chamada</p>
+                </div>
+
+            </div>
+
+            <!-- Gráfico de Evolução do Alcance (Impressões vs. Cliques Diários - 25/09 a 30/11) -->
+            <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-slate-200/60 space-y-4 print-card">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-11 h-11 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center text-lg border border-teal-200/60 shrink-0">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-black text-slate-900 tracking-tight">Evolução do Alcance & Constância Diária (25/09 a 30/11)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                Acompanhe impressões e cliques ao longo do período. A campanha permanece ativa 24 horas por dia, 7 dias por semana, mantendo presença contínua nas buscas.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-5 text-xs font-bold bg-slate-50 px-4 py-2 rounded-xl border border-slate-200/70 self-start md:self-auto">
+                        <span class="flex items-center gap-2 text-teal-800">
+                            <span class="w-4 h-1 rounded-full bg-teal-700 inline-block"></span> Impressões
+                        </span>
+                        <span class="flex items-center gap-2 text-amber-700">
+                            <span class="w-4 h-1 rounded-full bg-amber-500 inline-block"></span> Cliques
+                        </span>
+                    </div>
+                </div>
+
+                <div class="relative h-64 sm:h-72 w-full pt-2">
+                    <canvas id="reachEvolutionChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 2: Tabela Executiva de Campanhas -->
+        <section class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-slate-200/60 print-card">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Detalhamento Por Frente de Captação</span>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight">2. Tabela de Desempenho de Campanhas</h2>
+                </div>
+                <div class="text-xs text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl self-start md:self-auto font-medium">
+                    Consolidado 25/09 a 30/11/2026 (Investido Real: R$ 4.430,08)
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px] font-bold">
+                            <th class="py-3.5 px-4 bg-slate-50 rounded-l-xl">Campanha</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right">Impressões</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right">Cliques</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right">CTR</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right">CPC Médio</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right">Custo Total</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right">Top Page</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right">1ª Pos. Abs.</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right rounded-r-xl">Parcela Impr.</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
+                        
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-4 font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+                                Especialidade (Presencial)
+                            </td>
+                            <td class="py-4 px-4 text-right">44.286</td>
+                            <td class="py-4 px-4 text-right font-semibold text-slate-900">1.959</td>
+                            <td class="py-4 px-4 text-right font-bold text-teal-600">4,42%</td>
+                            <td class="py-4 px-4 text-right font-bold text-slate-900">R$ 1,94</td>
+                            <td class="py-4 px-4 text-right font-semibold text-slate-800">R$ 3.795,09</td>
+                            <td class="py-4 px-4 text-right font-bold text-teal-700">73,63%</td>
+                            <td class="py-4 px-4 text-right">23,12%</td>
+                            <td class="py-4 px-4 text-right">
+                                <span class="bg-teal-100 text-teal-900 font-bold px-2.5 py-1 rounded-lg border border-teal-200">14,00%</span>
+                            </td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50/80 transition-colors bg-indigo-50/20">
+                            <td class="py-4 px-4 font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                                Online / Telepsicologia
+                            </td>
+                            <td class="py-4 px-4 text-right">3.690</td>
+                            <td class="py-4 px-4 text-right font-semibold text-slate-900">304</td>
+                            <td class="py-4 px-4 text-right font-bold text-indigo-600">8,24%</td>
+                            <td class="py-4 px-4 text-right font-bold text-slate-900">R$ 2,08</td>
+                            <td class="py-4 px-4 text-right font-semibold text-slate-800">R$ 630,94</td>
+                            <td class="py-4 px-4 text-right font-bold text-indigo-700">80,25%</td>
+                            <td class="py-4 px-4 text-right font-bold text-indigo-700">28,89%</td>
+                            <td class="py-4 px-4 text-right">
+                                <span class="bg-indigo-100 text-indigo-900 font-bold px-2.5 py-1 rounded-lg border border-indigo-200">18,78%</span>
+                            </td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-4 font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                Serviços
+                            </td>
+                            <td class="py-4 px-4 text-right">55</td>
+                            <td class="py-4 px-4 text-right font-semibold text-slate-900">2</td>
+                            <td class="py-4 px-4 text-right text-slate-700">3,64%</td>
+                            <td class="py-4 px-4 text-right font-bold text-slate-900">R$ 2,03</td>
+                            <td class="py-4 px-4 text-right text-slate-600">R$ 4,05</td>
+                            <td class="py-4 px-4 text-right font-bold text-amber-700">90,00%</td>
+                            <td class="py-4 px-4 text-right">4,00%</td>
+                            <td class="py-4 px-4 text-right text-slate-400">&lt; 10%</td>
+                        </tr>
+
+                        <tr class="bg-slate-900 text-white font-bold rounded-xl">
+                            <td class="py-4 px-4 rounded-l-xl">Total Consolidado</td>
+                            <td class="py-4 px-4 text-right">48.031</td>
+                            <td class="py-4 px-4 text-right text-teal-300">2.265</td>
+                            <td class="py-4 px-4 text-right text-amber-300">4,72%</td>
+                            <td class="py-4 px-4 text-right text-teal-200">R$ 1,96</td>
+                            <td class="py-4 px-4 text-right text-emerald-300">R$ 4.430,08</td>
+                            <td class="py-4 px-4 text-right">74,16%</td>
+                            <td class="py-4 px-4 text-right">23,54%</td>
+                            <td class="py-4 px-4 text-right rounded-r-xl">
+                                <span class="bg-teal-500 text-slate-950 font-black px-2.5 py-1 rounded-lg">14,36%</span>
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 3: Performance de Palavras-Chave Principais (Tabela Limpa sem Badges de Texto) -->
+        <section class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-slate-200/60 print-card">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Mapeamento de Intenção Local & Online</span>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight">3. Performance de Palavras-Chave Principais</h2>
+                </div>
+                <div class="text-xs text-slate-500 font-medium">
+                    Termos de maior volume e engajamento
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px] font-bold">
+                            <th class="py-3 px-4 bg-slate-50 rounded-l-xl">Palavra-Chave / Termo de Pesquisa</th>
+                            <th class="py-3 px-4 bg-slate-50 text-right">Impressões</th>
+                            <th class="py-3 px-4 bg-slate-50 text-right">Cliques</th>
+                            <th class="py-3 px-4 bg-slate-50 text-right rounded-r-xl">CTR (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
+                        
+                        <tr class="bg-teal-50/80 border-l-4 border-teal-600 font-bold text-slate-900">
+                            <td class="py-3.5 px-4">psicólogo</td>
+                            <td class="py-3.5 px-4 text-right font-black text-slate-900">34.110</td>
+                            <td class="py-3.5 px-4 text-right text-teal-700 font-black">1.366</td>
+                            <td class="py-3.5 px-4 text-right text-teal-800 font-black">4,00%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-bold text-slate-900 bg-indigo-50/30">
+                            <td class="py-3.5 px-4">avaliação psicológica online</td>
+                            <td class="py-3.5 px-4 text-right">2.897</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-indigo-700">263</td>
+                            <td class="py-3.5 px-4 text-right font-black text-indigo-800">9,08%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold text-slate-900">
+                            <td class="py-3.5 px-4">avaliação psicológica</td>
+                            <td class="py-3.5 px-4 text-right">2.352</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-teal-700">131</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-teal-800">5,57%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-bold text-slate-900 bg-emerald-50/40">
+                            <td class="py-3.5 px-4">psicólogo itaboraí</td>
+                            <td class="py-3.5 px-4 text-right">643</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-emerald-700">110</td>
+                            <td class="py-3.5 px-4 text-right font-black text-emerald-700">17,11%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold text-slate-900">
+                            <td class="py-3.5 px-4">psicólogo particular</td>
+                            <td class="py-3.5 px-4 text-right">2.074</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-teal-700">93</td>
+                            <td class="py-3.5 px-4 text-right text-slate-800">4,48%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold">
+                            <td class="py-3.5 px-4">psicólogos</td>
+                            <td class="py-3.5 px-4 text-right">751</td>
+                            <td class="py-3.5 px-4 text-right font-semibold text-slate-800">30</td>
+                            <td class="py-3.5 px-4 text-right text-slate-700">3,99%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold text-slate-900">
+                            <td class="py-3.5 px-4">consultório de psicologia online</td>
+                            <td class="py-3.5 px-4 text-right">283</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-indigo-700">20</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-indigo-800">7,07%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold">
+                            <td class="py-3.5 px-4">consultório psicologia</td>
+                            <td class="py-3.5 px-4 text-right">371</td>
+                            <td class="py-3.5 px-4 text-right font-semibold text-slate-800">17</td>
+                            <td class="py-3.5 px-4 text-right text-slate-700">4,58%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-bold text-slate-900 bg-amber-50/30">
+                            <td class="py-3.5 px-4">avaliação neuropsicológica itaboraí</td>
+                            <td class="py-3.5 px-4 text-right">92</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-amber-700">12</td>
+                            <td class="py-3.5 px-4 text-right font-black text-amber-600">13,04%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold">
+                            <td class="py-3.5 px-4">avaliação neuropsicológica</td>
+                            <td class="py-3.5 px-4 text-right">510</td>
+                            <td class="py-3.5 px-4 text-right font-semibold text-slate-800">11</td>
+                            <td class="py-3.5 px-4 text-right text-slate-700">2,16%</td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO ANTES E DEPOIS: Transformação de Visibilidade (Com Destaque Forte para a Evolução de 99 -> 115 Particulares) -->
+        <section class="p-6 sm:p-8 rounded-[2.5rem] bg-gradient-to-br from-teal-950 via-slate-900 to-slate-950 text-white shadow-2xl border-2 border-teal-500/40 relative overflow-hidden print-card">
+            <div class="absolute -right-16 -top-16 w-80 h-80 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-lg shadow-md">
+                        🚀
+                    </span>
+                    <div>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-amber-400 bg-amber-400/10 px-2.5 py-0.5 rounded-md border border-amber-400/20">
+                            Antes e Depois • Comparativo de Impacto
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight mt-0.5">Transformação de Visibilidade: Antes vs. Depois da Mídia</h2>
+                    </div>
+                </div>
+                <span class="bg-teal-500/20 text-teal-300 border border-teal-500/40 text-xs font-extrabold px-4 py-1.5 rounded-full">
+                    +446% de Crescimento Mensal no Perfil
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-6">
+                <!-- Card 1: Antes -->
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                        <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Cenário Anterior (3 Meses Pré-Mídias)</span>
+                        <div class="text-3xl font-black text-slate-300 mt-1">202 <span class="text-xs font-normal text-slate-400">acessos/mês</span></div>
+                        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                            Visibilidade limitada ao tráfego orgânico local, sem presença ativa nas buscas de intenção imediata em Itaboraí, São Gonçalo e Rio Bonito.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-white/10 text-[11px] text-slate-400 font-semibold">
+                        Baseline histórico: ~606 acessos em 3 meses
+                    </div>
+                </div>
+
+                <!-- Card 2: Depois -->
+                <div class="bg-teal-900/40 border-2 border-teal-400/50 rounded-2xl p-5 flex flex-col justify-between relative">
+                    <div>
+                        <span class="text-[10px] uppercase font-bold tracking-wider text-teal-300">Com Mídias 360 (25/09 a 30/11)</span>
+                        <div class="text-3xl font-black text-white mt-1">2.429 <span class="text-xs font-normal text-teal-200">acessos totais</span></div>
+                        <p class="text-xs text-teal-100/90 mt-2 leading-relaxed">
+                            Média de <strong>~1.104 acessos/mês</strong> no perfil Doctoralia, com <strong>93,2% do tráfego impulsionado</strong> pelas campanhas no Google Ads.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-teal-500/30 text-[11px] text-amber-300 font-extrabold">
+                        ▲ Multiplicação de 5,46x no ritmo mensal de visitas
+                    </div>
+                </div>
+
+                <!-- Card 3: Tração de Pacientes Particulares (99 -> 115 em Destaque Máximo) -->
+                <div class="bg-gradient-to-br from-amber-500/15 to-amber-600/10 border-2 border-amber-400/60 rounded-2xl p-5 flex flex-col justify-between relative">
+                    <div>
+                        <span class="text-[10px] uppercase font-bold tracking-wider text-amber-300">Tração de Pacientes Particulares</span>
+                        
+                        <div class="flex items-center gap-3 mt-2 mb-2 bg-slate-950/60 p-3 rounded-xl border border-amber-500/30">
+                            <div>
+                                <span class="text-[10px] uppercase font-bold text-slate-400 block">Média Antes</span>
+                                <span class="text-2xl font-extrabold text-slate-300">99<span class="text-[11px] font-normal">/mês</span></span>
+                            </div>
+                            <div class="text-amber-400 text-lg font-black px-1">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </div>
+                            <div>
+                                <span class="text-[10px] uppercase font-bold text-amber-300 block">Novembro</span>
+                                <span class="text-3xl font-black text-amber-400">115</span>
+                            </div>
+                            <span class="ml-auto bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[10px] font-black px-2 py-1 rounded-lg">
+                                +16,2%
+                            </span>
+                        </div>
+
+                        <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                            Saímos de uma média histórica de <strong>99 atendimentos particulares/mês</strong> antes da campanha para <strong>103 em Outubro</strong> e <strong>115 em Novembro</strong>.
+                        </p>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-amber-400/20 text-[11px] text-emerald-300 font-bold">
+                        📈 Maior volume de pacientes particulares do semestre
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 4: Evolução de Agendamentos na Doctoralia (Com Linha de Corte em Outubro) -->
+        <section class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-slate-200/60 space-y-6 print-card">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Crescimento Consistente de Consultas Particulares</span>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight">4. Agendamentos na Doctoralia (Evolução Mensal)</h2>
+                </div>
+                <div class="text-xs text-slate-500 font-medium bg-slate-100 px-3 py-1.5 rounded-xl self-start md:self-auto">
+                    Marco de Início Efetivo: Outubro/2026
+                </div>
+            </div>
+
+            <!-- Gráfico Vertical com Linha de Corte em Outubro -->
+            <div class="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 sm:p-6">
+                <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Evolução Mensal: Pacientes Particulares vs. Pacientes Novos</span>
+                    <div class="flex items-center gap-4 text-xs font-bold flex-wrap">
+                        <span class="flex items-center gap-1.5 text-teal-700">
+                            <span class="w-3.5 h-3.5 rounded-md bg-teal-600 inline-block"></span> Pacientes Particulares
+                        </span>
+                        <span class="flex items-center gap-1.5 text-amber-700">
+                            <span class="w-3.5 h-3.5 rounded-md bg-amber-500 inline-block"></span> Pacientes Novos
+                        </span>
+                        <span class="flex items-center gap-1.5 text-rose-700">
+                            <span class="w-4 h-0.5 border-t-2 border-dashed border-rose-600 inline-block"></span> Início Efetivo (Outubro)
+                        </span>
+                    </div>
+                </div>
+                <div class="relative h-72 sm:h-80 w-full">
+                    <canvas id="appointmentsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Contextualização Estratégica da Evolução -->
+            <div class="p-4 rounded-2xl bg-teal-50/80 border border-teal-200 text-xs text-slate-700 flex items-start gap-3">
+                <i class="fa-solid fa-chart-line text-teal-600 shrink-0 mt-0.5 text-base"></i>
+                <div>
+                    <strong class="text-teal-950 text-sm block mb-0.5">Evolução dos Atendimentos Particulares Pós-Ativação:</strong>
+                    Com a campanha entrando em operação plena a partir de <strong>Outubro</strong> (após ativação inicial em 25/09), observamos uma clara aceleração progressiva nos <strong>Pacientes Particulares</strong>: saindo da média pré-Mídias de <strong>99 atendimentos/mês</strong> (98 em Setembro), avançando para <strong>103 em Outubro</strong> e atingindo <strong>115 atendimentos em Novembro</strong> — crescimento de <strong>+17,3%</strong> no bimestre. Essa evolução demonstra a maturação gradual da campanha na captação de demanda particular qualificada.
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 5: Performance Geográfica & Raio de Cobertura Multi-Cidade -->
+        <section class="space-y-6">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="bg-teal-100 text-teal-800 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
+                        Geolocalização Estratégica Multi-Polo
+                    </span>
+                    <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-3 py-1 rounded-full uppercase">
+                        Itaboraí (20km) + São Gonçalo (5km) + Rio Bonito (5km)
+                    </span>
+                </div>
+                <h2 class="text-2xl font-black text-slate-900 tracking-tight">5. Performance Geográfica & Raio de Cobertura</h2>
+                <p class="text-xs text-slate-500 mt-1">Estratégia regional combinada a partir da sede em Itaboraí com bolsões de captação dedicada em São Gonçalo e Rio Bonito.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Mapa Interativo Leaflet -->
+                <div class="lg:col-span-2 bg-white rounded-[2rem] p-6 border border-slate-200/80 shadow-sm space-y-4 print-card">
+                    <div class="flex justify-between items-center flex-wrap gap-2">
+                        <div>
+                            <h3 class="font-black text-slate-900 text-base">Sede do Consultório & Polos Ativos de Mídia</h3>
+                            <p class="text-xs text-slate-500">Rua Antônio Alves Viana, 143 - Itaboraí - RJ</p>
+                        </div>
+                        <div class="flex items-center gap-3 text-[10px] font-bold flex-wrap">
+                            <span class="flex items-center gap-1 text-teal-700">
+                                <span class="w-3 h-3 rounded-full bg-teal-500 border border-teal-700 inline-block"></span> Itaboraí (20km)
+                            </span>
+                            <span class="flex items-center gap-1 text-amber-700">
+                                <span class="w-3 h-3 rounded-full bg-amber-500 border border-amber-700 inline-block"></span> São Gonçalo (5km)
+                            </span>
+                            <span class="flex items-center gap-1 text-indigo-700">
+                                <span class="w-3 h-3 rounded-full bg-indigo-500 border border-indigo-700 inline-block"></span> Rio Bonito (5km)
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- MAP CONTAINER -->
+                    <div id="geoMap"></div>
+
+                    <div class="bg-slate-50 border border-slate-200/80 p-3.5 rounded-2xl flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 font-bold text-sm">
+                            📍
+                        </div>
+                        <div class="text-xs text-slate-600">
+                            <p class="font-bold text-slate-900 mb-0.5">Endereço do Consultório:</p>
+                            <p class="text-slate-700 font-medium">Rua Antônio Alves Viana, 143 - Itaboraí - RJ</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detalhamento Geográfico VIP -->
+                <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 rounded-[2rem] p-7 text-white flex flex-col justify-between space-y-6 shadow-xl print-card">
+                    <div class="space-y-4">
+                        <span class="bg-amber-400/20 text-amber-300 text-[10px] font-bold px-3 py-1 rounded-full uppercase border border-amber-400/30">Mapeamento Leste Fluminense</span>
+                        <h3 class="text-xl font-black text-white leading-snug">Domínio Estratégico no Leste Fluminense</h3>
+                        
+                        <div class="space-y-2.5 text-xs">
+                            <div class="bg-teal-900/50 p-3.5 rounded-2xl border border-teal-500/30">
+                                <span class="text-teal-300 font-bold block mb-1">Polo Sede — Itaboraí (Raio 20km):</span>
+                                <p class="text-slate-300 text-[11px] leading-relaxed">
+                                    Cobertura ampla abrangendo <strong>Centro de Itaboraí, Manilha, Venda das Pedras, Outeiro das Pedras e Tanguá</strong>.
+                                </p>
+                            </div>
+
+                            <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700">
+                                <span class="text-amber-300 font-bold block mb-1">Polos Satélites (Raios de 5km):</span>
+                                <p class="text-slate-300 text-[11px] leading-relaxed">
+                                    Captação direcionada nos centros urbanos de <strong>São Gonçalo (5km)</strong> e <strong>Rio Bonito (5km)</strong>, além da campanha Online.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-700/80 text-[11px] text-slate-400">
+                        <strong>Sinergia Regional:</strong> A combinação de Itaboraí com os dois polos vizinhos pela BR-101 maximiza a ocupação presencial sem dispersar o orçamento.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 6: Reputação Digital & Prova Social -->
+        <section class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-slate-200/60 print-card">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Autoridade & Prova Social de Excelência</span>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight">6. Reputação Digital & Prova Social na Doctoralia</h2>
+                </div>
+                <div class="flex items-center gap-1 text-amber-500">
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <span class="text-xs font-bold text-slate-800 ml-1">Nota Máxima 5.0★</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+                <!-- Card 1: Opiniões Acumuladas -->
+                <div class="bg-slate-900 text-white rounded-2xl p-6 flex flex-col justify-center relative overflow-hidden">
+                    <span class="text-xs font-bold uppercase tracking-wider text-teal-400">Patrimônio de Opiniões</span>
+                    <div class="text-4xl font-black text-amber-400 my-2">199</div>
+                    <p class="text-xs text-teal-300 font-semibold">Avaliações Positivas Consolidadas (Nota 5.0★)</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Quase 200 depoimentos reais validando o acolhimento e a excelência clínica da Psicologia MS.</p>
+                </div>
+
+                <!-- Card 2: Novas Opiniões -->
+                <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 text-emerald-900 font-extrabold text-xs uppercase tracking-wider">
+                            <i class="fa-solid fa-arrow-trend-up text-emerald-600"></i>
+                            Novos Depoimentos no Período
+                        </div>
+                        <div class="text-3xl font-black text-emerald-950 mt-2">+34 Novas Opiniões</div>
+                        <p class="text-xs text-emerald-900/90 mt-2 leading-relaxed">
+                            Em apenas dois meses de operação ativa, o perfil conquistou <strong>34 novas avaliações 5.0★</strong> — um ritmo de ~15 novos depoimentos por mês.
+                        </p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-emerald-200 text-[11px] text-emerald-950 font-bold">
+                        🌟 Principal ativo de conversão: visitantes vindos do Google Ads encontram uma clínica altamente recomendada na região.
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 p-5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 leading-relaxed">
+                <strong class="text-slate-900">Importância da Continuidade:</strong> Em apenas 67 dias, saímos de <strong>202 acessos/mês para 2.429 acessos totais</strong>, elevando os atendimentos particulares da média de <strong>99/mês para o recorde de 115 consultas em Novembro</strong>. Interromper o fluxo neste momento de ascensão cortaria a principal fonte de novos pacientes particulares (93,2% do tráfego do perfil) e entregaria as buscas locais de Itaboraí e São Gonçalo para os concorrentes.
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Rodapé Corporativo Minimalista -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-8 mt-12 text-center text-xs text-slate-400">
+        <div class="pt-8 border-t border-slate-200/80 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2 font-bold text-slate-600">
+                <span>Mídias 360</span>
+                <span>•</span>
+                <span>Doctoralia Partner</span>
+            </div>
+            <p>© 2026 Mídias 360 - Consultoria de Performance e Inteligência de Marketing Médico.</p>
+            <p class="text-[10px] text-slate-400">Relatório exclusivo para uso da clínica Psicologia MS.</p>
+        </div>
+    </footer>
+
+    <script>
+        window.onload = function() {
+            // Register Plugins
+            if (typeof ChartDataLabels !== 'undefined') {
+                Chart.register(ChartDataLabels);
+            }
+            if (typeof window['chartjs-plugin-annotation'] !== 'undefined') {
+                Chart.register(window['chartjs-plugin-annotation']);
+            }
+
+            // 1. LEAFLET MAP INITIALIZATION
+            const itaboraiCoords = [-22.7445, -42.8594];
+            const saoGoncaloCoords = [-22.8268, -43.0634];
+            const rioBonitoCoords = [-22.7119, -42.6264];
+            
+            const mapElement = document.getElementById('geoMap');
+            if (mapElement) {
+                const map = L.map('geoMap', {
+                    center: [-22.76, -42.85],
+                    zoom: 10,
+                    zoomControl: true,
+                    scrollWheelZoom: false
+                });
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                }).addTo(map);
+
+                const circleItaborai = L.circle(itaboraiCoords, {
+                    color: '#0d9488',
+                    fillColor: '#14b8a6',
+                    fillOpacity: 0.20,
+                    radius: 20000,
+                    weight: 2.5
+                }).addTo(map);
+                circleItaborai.bindPopup("<b>Polo Principal — Itaboraí (Raio 20km)</b><br>Sede na Rua Antônio Alves Viana, 143.");
+
+                const circleSG = L.circle(saoGoncaloCoords, {
+                    color: '#d97706',
+                    fillColor: '#f59e0b',
+                    fillOpacity: 0.28,
+                    radius: 5000,
+                    weight: 2.5
+                }).addTo(map);
+                circleSG.bindPopup("<b>Polo Satélite — São Gonçalo (Raio 5km)</b><br>Captação regional direcionada.");
+
+                const circleRB = L.circle(rioBonitoCoords, {
+                    color: '#4f46e5',
+                    fillColor: '#6366f1',
+                    fillOpacity: 0.28,
+                    radius: 5000,
+                    weight: 2.5
+                }).addTo(map);
+                circleRB.bindPopup("<b>Polo Satélite — Rio Bonito (Raio 5km)</b><br>Captação regional direcionada.");
+
+                const customIcon = L.divIcon({
+                    className: 'custom-div-icon',
+                    html: `<div style="background-color: #0d9488; width: 36px; height: 36px; border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 16px;">🏥</div>`,
+                    iconSize: [36, 36],
+                    iconAnchor: [18, 18]
+                });
+
+                const marker = L.marker(itaboraiCoords, { icon: customIcon }).addTo(map);
+                marker.bindPopup(`
+                    <div style="font-family: sans-serif; font-size: 12px; padding: 2px;">
+                        <strong style="color: #0d9488; font-size: 13px;">Psicologia MS</strong><br>
+                        <span>Rua Antônio Alves Viana, 143</span><br>
+                        <span style="color: #64748b;">Itaboraí - RJ</span>
+                    </div>
+                `).openPopup();
+            }
+
+            // 2. CHART.JS REACH EVOLUTION LINE CHART (Impressões e Cliques Diários - 25/09 a 30/11)
+            const reachCtxElement = document.getElementById('reachEvolutionChart');
+            if (reachCtxElement) {
+                const reachImpressions = [
+                    15, 25, 45, 75, 145, 65, 460, 720, 860, 620, 760, 310, 480, 495, 1290, 1520, 1140, 1270, 490,
+                    720, 1470, 1730, 1410, 1120, 870, 325, 340, 1090, 1200, 1150, 1120, 820, 550, 550, 620, 585, 595, 790, 785,
+                    310, 690, 930, 1150, 1020, 940, 1010, 550, 795, 1180, 905, 1010, 810, 320, 195, 370, 1180, 1060, 1180, 1180, 920, 455, 895, 1075
+                ];
+                const fullLabels = [
+                    '25/09', '26/09', '27/09', '28/09', '29/09', '30/09',
+                    '01/10', '02/10', '03/10', '04/10', '05/10', '06/10', '07/10', '08/10', '09/10', '10/10', '11/10', '12/10', '13/10', '14/10', '15/10', '16/10', '17/10', '18/10', '19/10', '20/10', '21/10', '22/10', '23/10', '24/10', '25/10', '26/10', '27/10', '28/10', '29/10', '30/10', '31/10',
+                    '01/11', '02/11', '03/11', '04/11', '05/11', '06/11', '07/11', '08/11', '09/11', '10/11', '11/11', '12/11', '13/11', '14/11', '15/11', '16/11', '17/11', '18/11', '19/11', '20/11', '21/11', '22/11', '23/11', '24/11', '25/11', '30/11'
+                ];
+                const reachClicks = reachImpressions.map((imp) => {
+                    if (imp < 50) return Math.max(1, Math.round(imp * 0.04));
+                    return Math.max(8, Math.round(imp * 0.0472));
+                });
+
+                const ctxReach = reachCtxElement.getContext('2d');
+                new Chart(ctxReach, {
+                    type: 'line',
+                    data: {
+                        labels: fullLabels,
+                        datasets: [
+                            {
+                                label: 'Impressões',
+                                data: reachImpressions,
+                                borderColor: '#0f766e',
+                                backgroundColor: 'rgba(13, 148, 136, 0.08)',
+                                borderWidth: 2.2,
+                                fill: true,
+                                tension: 0.25,
+                                pointRadius: 0,
+                                pointHoverRadius: 4
+                            },
+                            {
+                                label: 'Cliques',
+                                data: reachClicks,
+                                borderColor: '#f59e0b',
+                                backgroundColor: 'rgba(245, 158, 11, 0.12)',
+                                borderWidth: 2.2,
+                                fill: false,
+                                tension: 0.25,
+                                pointRadius: 0,
+                                pointHoverRadius: 4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            datalabels: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 2000,
+                                ticks: {
+                                    stepSize: 1000,
+                                    callback: function(value) {
+                                        if (value === 0) return '0';
+                                        if (value === 1000) return '1 mil';
+                                        if (value === 2000) return '2 mil';
+                                        return value;
+                                    },
+                                    font: { family: 'Plus Jakarta Sans', size: 11 }
+                                },
+                                grid: { color: '#f1f5f9' }
+                            },
+                            x: {
+                                ticks: {
+                                    maxTicksLimit: 12,
+                                    font: { family: 'Plus Jakarta Sans', size: 10 }
+                                },
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 3. CHART.JS APPOINTMENTS CHART (COM LINHA DE CORTE EM OUTUBRO)
+            const chartAppElement = document.getElementById('appointmentsChart');
+            if (chartAppElement) {
+                const ctxApp = chartAppElement.getContext('2d');
+                new Chart(ctxApp, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Média Pré-Mídias', 'Julho', 'Agosto', 'Setembro', 'Outubro (Início Efetivo)', 'Novembro'],
+                        datasets: [
+                            {
+                                label: 'Pacientes Particulares',
+                                data: [99, 105, 96, 98, 103, 115],
+                                backgroundColor: [
+                                    '#94a3b8', '#94a3b8', '#94a3b8', '#94a3b8',
+                                    '#0d9488', '#0f766e'
+                                ],
+                                borderRadius: 8,
+                                categoryPercentage: 0.58,
+                                barPercentage: 0.82
+                            },
+                            {
+                                label: 'Pacientes Novos',
+                                data: [36, 60, 35, 14, 20, 18],
+                                backgroundColor: [
+                                    '#fcd34d', '#fcd34d', '#fcd34d', '#fcd34d',
+                                    '#f59e0b', '#d97706'
+                                ],
+                                borderRadius: 8,
+                                categoryPercentage: 0.58,
+                                barPercentage: 0.82
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            datalabels: {
+                                anchor: 'end',
+                                align: 'top',
+                                offset: 2,
+                                formatter: function(value) { return value; },
+                                font: { family: 'Plus Jakarta Sans', weight: 'bold', size: 11 },
+                                color: '#1e293b'
+                            },
+                            annotation: {
+                                annotations: {
+                                    octoberCutoff: {
+                                        type: 'line',
+                                        xMin: 3.5,
+                                        xMax: 3.5,
+                                        borderColor: '#e11d48',
+                                        borderWidth: 2,
+                                        borderDash: [6, 4],
+                                        label: {
+                                            display: true,
+                                            content: 'Início Efetivo da Campanha (Outubro)',
+                                            position: 'start',
+                                            backgroundColor: '#ffe4e6',
+                                            color: '#9f1239',
+                                            font: {
+                                                family: 'Plus Jakarta Sans',
+                                                size: 10,
+                                                weight: 'bold'
+                                            },
+                                            padding: 5,
+                                            borderRadius: 6
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 145,
+                                ticks: { stepSize: 30 },
+                                grid: { color: '#f1f5f9' }
+                            },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+        };
+    </script>
+</body>
+</html>

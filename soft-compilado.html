@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica Soft | Dashboard Executivo de Performance</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome 6 CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        teal: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                            950: '#042f2e',
+                        },
+                        amber: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                            900: '#78350f',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Chart.js CDN, Annotation Plugin & DataLabels Plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+
+    <!-- Leaflet.js CDN for Interactive Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        @media print {
+            .no-print { display: none !important; }
+            body { background-color: #ffffff; }
+            .print-card { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
+            #specialistBreakdownContainer { display: block !important; }
+        }
+
+        .gradient-teal {
+            background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+        }
+        
+        .gradient-amber {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        #geoMap {
+            width: 100%;
+            height: 400px;
+            border-radius: 1.5rem;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 pb-16">
+
+    <!-- Navigation Bar (Header Fixo) -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-xs px-4 sm:px-8 py-4 mb-8">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            
+            <div class="flex items-center space-x-4">
+                <div class="w-12 h-12 rounded-2xl bg-teal-600/10 text-teal-700 flex items-center justify-center font-bold text-xl border border-teal-500/20 shadow-xs">
+                    CS
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Clínica Soft</h1>
+                        <span class="bg-teal-100 text-teal-800 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-teal-200">Endocrinologia • Psiquiatria • Ginecologia • Nutrição</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">Relatório Executivo de Performance de Mídia • Início em 03/04/2026 (8 meses de campanha ativa)</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <!-- Google Partner Badge -->
+                <div class="flex items-center gap-2 bg-slate-50 border border-slate-200/80 px-3 py-1.5 rounded-xl">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                    </svg>
+                    <div class="text-left">
+                        <div class="text-[10px] uppercase font-bold tracking-wider text-slate-400 leading-none">Google</div>
+                        <div class="text-xs font-bold text-slate-700 leading-none">Partner</div>
+                    </div>
+                </div>
+
+                <!-- Doctoralia Badge -->
+                <div class="flex items-center gap-2.5 bg-teal-50/80 border border-teal-200/80 px-3 py-1.5 rounded-xl">
+                    <div class="text-teal-700 font-extrabold text-sm tracking-tight">doctoralia</div>
+                    <div class="flex items-center text-teal-600">
+                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-8 space-y-8">
+
+        <!-- Sub-header Metadata Bar -->
+        <div class="bg-white rounded-[2rem] p-5 sm:p-6 shadow-sm border border-slate-200/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 print-card">
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="inline-flex items-center gap-2 bg-teal-50 text-teal-900 px-4 py-2 rounded-full text-xs font-extrabold border border-teal-200">
+                    <i class="fa-regular fa-calendar-check text-teal-600"></i>
+                    Início da Campanha: <span class="text-teal-700">03/04/2026 a 30/11/2026</span> • <span class="bg-teal-600 text-white px-2 py-0.5 rounded-full text-[11px]">8 meses ativos</span>
+                </div>
+                <div class="inline-flex items-center gap-2 bg-slate-100 text-slate-800 px-4 py-2 rounded-full text-xs font-bold border border-slate-200">
+                    <i class="fa-solid fa-briefcase text-slate-600"></i>
+                    Plano Atual: <span class="text-slate-950 font-black">R$ 4.000/mês</span> <span class="text-slate-500 font-medium">(R$ 2.800 Ads + R$ 1.200 Gestão)</span>
+                </div>
+            </div>
+
+            <button onclick="window.print()" class="no-print inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-all duration-200 shadow-sm active:scale-95">
+                <i class="fa-solid fa-file-pdf"></i>
+                Exportar Relatório
+            </button>
+        </div>
+
+        <!-- SEÇÃO 1: Alcance dos Anúncios no Google Ads -->
+        <section class="space-y-6">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Atração Multi-Especialidade em São Paulo</span>
+                <h2 class="text-2xl font-black text-slate-900 tracking-tight">1. Alcance dos Anúncios no Google Ads</h2>
+                <p class="text-slate-600 text-sm mt-1 max-w-4xl">
+                    Captação contínua no Paraíso e raio de 12km em São Paulo, impulsionando o corpo clínico em Endocrinologia, Psiquiatria, Ginecologia e Nutrição.
+                </p>
+            </div>
+
+            <!-- Top 6 KPI Cards (CPC no último quadro) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+                
+                <!-- Card 1: Impressões Totais -->
+                <div class="bg-white rounded-[2rem] p-5 shadow-sm border border-slate-200/60 hover:border-teal-500/40 transition-all print-card">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Impressões Totais</span>
+                        <div class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600">
+                            <i class="fa-solid fa-eye text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-black text-slate-900 tracking-tight">280.033</div>
+                    <p class="text-[11px] text-slate-500 mt-2 font-medium">Média de ~35.004 exibições/mês</p>
+                </div>
+
+                <!-- Card 2: Cliques no Google -->
+                <div class="bg-white rounded-[2rem] p-5 shadow-sm border border-slate-200/60 hover:border-teal-500/40 transition-all print-card">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Cliques no Google</span>
+                        <div class="w-8 h-8 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600">
+                            <i class="fa-solid fa-arrow-pointer text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-black text-teal-700 tracking-tight">12.947</div>
+                    <p class="text-[11px] text-slate-500 mt-2 font-medium">Média de ~1.618 visitas/mês</p>
+                </div>
+
+                <!-- Card 3: CTR (Taxa de Cliques) -->
+                <div class="bg-amber-500 text-white rounded-[2rem] p-5 shadow-md border border-amber-600/20 relative overflow-hidden print-card">
+                    <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-amber-400/30 rounded-full blur-xl pointer-events-none"></div>
+                    <div class="flex items-center justify-between text-amber-100 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-100">CTR Consolidado</span>
+                        <div class="w-8 h-8 rounded-xl bg-amber-600/40 flex items-center justify-center text-white">
+                            <i class="fa-solid fa-chart-line text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-black tracking-tight">4,62%</div>
+                    <p class="text-[11px] text-amber-100 mt-2 font-medium">▲ 1,46x Média Saúde (3,17%)</p>
+                </div>
+
+                <!-- Card 4: Acessos Perfil Doctoralia -->
+                <div class="bg-white rounded-[2rem] p-5 shadow-sm border border-slate-200/60 hover:border-teal-500/40 transition-all print-card">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Acessos Doctoralia</span>
+                        <div class="w-8 h-8 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600">
+                            <i class="fa-solid fa-user-doctor text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-black text-slate-900 tracking-tight">18.232</div>
+                    <div class="mt-2 flex items-center gap-1.5">
+                        <span class="bg-teal-100 text-teal-900 text-[10px] font-extrabold px-2 py-0.5 rounded-md">🎯 71,0% do Google Ads</span>
+                    </div>
+                </div>
+
+                <!-- Card 5: Clique no Telefone -->
+                <div class="bg-white rounded-[2rem] p-5 shadow-sm border border-slate-200/60 hover:border-emerald-500/40 transition-all print-card">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Clique no Telefone</span>
+                        <div class="w-8 h-8 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+                            <i class="fa-solid fa-phone text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-black text-emerald-600 tracking-tight">1.514</div>
+                    <p class="text-[11px] text-emerald-800 mt-2 font-bold">1.059 campanhas <span class="text-slate-500 font-normal">+ 455 perfil</span></p>
+                </div>
+
+                <!-- Card 6 (Último Quadro): CPC Médio -->
+                <div class="bg-white rounded-[2rem] p-5 shadow-sm border border-teal-500/30 hover:border-teal-500/60 transition-all print-card">
+                    <div class="flex items-center justify-between text-slate-400 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-teal-700">CPC Médio</span>
+                        <div class="w-8 h-8 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600">
+                            <i class="fa-solid fa-hand-holding-dollar text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-black text-slate-900 tracking-tight">R$ 1,72</div>
+                    <p class="text-[11px] text-slate-500 mt-2 font-medium">Ultra competitivo na região da Paulista</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SEÇÃO DE DESTAQUE ESTRATÉGICO: Transformação de Visibilidade & Evolução do Corpo Clínico (Sem Viés da Dra. Laís) -->
+        <section class="p-6 sm:p-8 rounded-[2.5rem] bg-gradient-to-br from-teal-950 via-slate-900 to-slate-950 text-white shadow-2xl border-2 border-teal-500/40 relative overflow-hidden print-card">
+            <div class="absolute -right-16 -top-16 w-80 h-80 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-lg shadow-md">
+                        🚀
+                    </span>
+                    <div>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-amber-400 bg-amber-400/10 px-2.5 py-0.5 rounded-md border border-amber-400/20">
+                            Antes e Depois • Expansão Real do Corpo Clínico
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight mt-0.5">Transformação de Visibilidade: O Impacto Além da Dra. Laís</h2>
+                    </div>
+                </div>
+                <span class="bg-teal-500/20 text-teal-300 border border-teal-500/40 text-xs font-extrabold px-4 py-1.5 rounded-full">
+                    +154% de Crescimento no Tráfego do Corpo Clínico
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-6">
+                <!-- Card 1: Visibilidade Antes (Isolando Dra. Laís) -->
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                        <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Cenário Antes do M360 (3 Meses Prévios)</span>
+                        <div class="text-3xl font-black text-slate-300 mt-1">1.382 <span class="text-xs font-normal text-slate-400">acessos/mês</span></div>
+                        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                            Deste total, <strong>800 acessos/mês eram exclusivamente da Dra. Laís Fraga</strong> (que já possuía campanha madura). Os demais especialistas juntos somavam apenas <strong>582 acessos/mês</strong>.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-white/10 text-[11px] text-amber-300/90 font-semibold">
+                        ⚠️ 58% de toda a visibilidade da clínica dependia de 1 única médica
+                    </div>
+                </div>
+
+                <!-- Card 2: Visibilidade Pós-M360 -->
+                <div class="bg-teal-900/40 border-2 border-teal-400/50 rounded-2xl p-5 flex flex-col justify-between relative">
+                    <div>
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] uppercase font-bold tracking-wider text-teal-300">Com Mídias 360 (03/04 a 30/11)</span>
+                            <span class="bg-teal-500/20 text-teal-200 text-[9px] font-black px-2 py-0.5 rounded-md">+65% Geral</span>
+                        </div>
+                        <div class="text-3xl font-black text-white mt-1.5">2.279 <span class="text-xs font-normal text-teal-200">acessos/mês</span></div>
+                        <p class="text-xs text-teal-100/90 mt-2 leading-relaxed">
+                            Total de <strong>18.232 acessos ao perfil</strong> no período! Isolando a média histórica da Dra. Laís (800/mês), os <strong>demais médicos saltaram de 582 para ~1.479 acessos/mês</strong>.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-teal-500/30 text-[11px] text-amber-300 font-extrabold">
+                        ▲ +154% de aumento de tráfego para os demais especialistas
+                    </div>
+                </div>
+
+                <!-- Card 3: Salto de Agendamentos dos Demais Especialistas (+55,3%) -->
+                <div class="bg-gradient-to-br from-amber-500/15 to-amber-600/10 border-2 border-amber-400/60 rounded-2xl p-5 flex flex-col justify-between relative">
+                    <div>
+                        <span class="text-[10px] uppercase font-bold tracking-wider text-amber-300">Agendamentos (Excluindo Dra. Laís)</span>
+                        
+                        <div class="flex items-center gap-3 mt-2 mb-2 bg-slate-950/60 p-3 rounded-xl border border-amber-500/30">
+                            <div>
+                                <span class="text-[10px] uppercase font-bold text-slate-400 block">Média Antes</span>
+                                <span class="text-2xl font-extrabold text-slate-300">97<span class="text-[11px] font-normal">/mês</span></span>
+                            </div>
+                            <div class="text-amber-400 text-lg font-black px-1">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </div>
+                            <div>
+                                <span class="text-[10px] uppercase font-bold text-amber-300 block">Média Pós</span>
+                                <span class="text-3xl font-black text-amber-400">150,6<span class="text-[11px] font-normal">/mês</span></span>
+                            </div>
+                            <span class="ml-auto bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[10px] font-black px-2 py-1 rounded-lg">
+                                +55,3%
+                            </span>
+                        </div>
+
+                        <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                            Na média pré-M360 (293 consultas), <strong>194/mês já eram da Dra. Laís</strong>. Para o restante da equipe, o M360 elevou os agendamentos de <strong>97 para 150,6/mês</strong> (+1.205 consultas no período).
+                        </p>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-amber-400/20 text-[11px] text-emerald-300 font-bold">
+                        📈 O crescimento real aconteceu justamente nos médicos que ainda não tinham campanha
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 2: Tabela Executiva de Campanhas -->
+        <section class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-slate-200/60 print-card">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Detalhamento Por Especialidade Médica</span>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight">2. Tabela de Desempenho de Campanhas</h2>
+                </div>
+                <div class="text-xs text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl self-start md:self-auto font-medium">
+                    Consolidado 03/04 a 30/11/2026 (Investido Real: R$ 22.271,32)
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px] font-bold">
+                            <th class="py-3.5 px-4 bg-slate-50 rounded-l-xl">Campanha</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right">Impressões</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right">Cliques</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right">CTR</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right">CPC Médio</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right">Custo Total</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right">Top Page (% Sup.)</th>
+                            <th class="py-3.5 px-4 bg-slate-50 text-right rounded-r-xl">1ª Posição Abs.</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
+                        
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-4 font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+                                Endocrinologia
+                            </td>
+                            <td class="py-4 px-4 text-right">137.932</td>
+                            <td class="py-4 px-4 text-right font-semibold text-slate-900">6.517</td>
+                            <td class="py-4 px-4 text-right font-bold text-teal-600">4,72%</td>
+                            <td class="py-4 px-4 text-right font-bold text-slate-900">R$ 1,65</td>
+                            <td class="py-4 px-4 text-right font-semibold text-slate-800">R$ 10.741,67</td>
+                            <td class="py-4 px-4 text-right font-bold text-teal-700">60,86%</td>
+                            <td class="py-4 px-4 text-right">18,77%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50/80 transition-colors bg-indigo-50/20">
+                            <td class="py-4 px-4 font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                                Psiquiatria
+                            </td>
+                            <td class="py-4 px-4 text-right">83.978</td>
+                            <td class="py-4 px-4 text-right font-semibold text-slate-900">4.067</td>
+                            <td class="py-4 px-4 text-right font-bold text-indigo-600">4,84%</td>
+                            <td class="py-4 px-4 text-right font-bold text-slate-900">R$ 1,80</td>
+                            <td class="py-4 px-4 text-right font-semibold text-slate-800">R$ 7.313,58</td>
+                            <td class="py-4 px-4 text-right font-bold text-indigo-700">61,65%</td>
+                            <td class="py-4 px-4 text-right">22,09%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-4 font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                                Ginecologia
+                            </td>
+                            <td class="py-4 px-4 text-right">55.886</td>
+                            <td class="py-4 px-4 text-right font-semibold text-slate-900">2.198</td>
+                            <td class="py-4 px-4 text-right font-bold text-rose-600">3,93%</td>
+                            <td class="py-4 px-4 text-right font-bold text-slate-900">R$ 1,80</td>
+                            <td class="py-4 px-4 text-right font-semibold text-slate-800">R$ 3.960,48</td>
+                            <td class="py-4 px-4 text-right font-bold text-rose-700">55,61%</td>
+                            <td class="py-4 px-4 text-right">16,09%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50/80 transition-colors bg-emerald-50/30">
+                            <td class="py-4 px-4 font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                                Nutrição
+                            </td>
+                            <td class="py-4 px-4 text-right">2.158</td>
+                            <td class="py-4 px-4 text-right font-semibold text-slate-900">157</td>
+                            <td class="py-4 px-4 text-right font-bold text-emerald-700">7,28%</td>
+                            <td class="py-4 px-4 text-right font-bold text-emerald-700">R$ 1,54</td>
+                            <td class="py-4 px-4 text-right text-slate-700">R$ 241,70</td>
+                            <td class="py-4 px-4 text-right font-bold text-emerald-700">68,42%</td>
+                            <td class="py-4 px-4 text-right">11,64%</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50/80 transition-colors bg-amber-50/30">
+                            <td class="py-4 px-4 font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                Institucional
+                            </td>
+                            <td class="py-4 px-4 text-right">79</td>
+                            <td class="py-4 px-4 text-right font-semibold text-slate-900">8</td>
+                            <td class="py-4 px-4 text-right font-bold text-amber-600">10,13%</td>
+                            <td class="py-4 px-4 text-right font-bold text-slate-900">R$ 1,74</td>
+                            <td class="py-4 px-4 text-right text-slate-700">R$ 13,89</td>
+                            <td class="py-4 px-4 text-right font-bold text-amber-700">59,32%</td>
+                            <td class="py-4 px-4 text-right font-bold text-amber-700">49,15%</td>
+                        </tr>
+
+                        <tr class="bg-slate-900 text-white font-bold rounded-xl">
+                            <td class="py-4 px-4 rounded-l-xl">Total Consolidado</td>
+                            <td class="py-4 px-4 text-right">280.033</td>
+                            <td class="py-4 px-4 text-right text-teal-300">12.947</td>
+                            <td class="py-4 px-4 text-right text-amber-300">4,62%</td>
+                            <td class="py-4 px-4 text-right text-teal-200">R$ 1,72</td>
+                            <td class="py-4 px-4 text-right text-emerald-300">R$ 22.271,32</td>
+                            <td class="py-4 px-4 text-right">60,11%</td>
+                            <td class="py-4 px-4 text-right rounded-r-xl">19,18%</td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 3: Performance de Palavras-Chave Principais (Tabela Limpa) -->
+        <section class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-slate-200/60 print-card">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Mapeamento de Demanda em São Paulo</span>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight">3. Performance de Palavras-Chave Principais</h2>
+                </div>
+                <div class="text-xs text-slate-500 font-medium">
+                    Termos de maior volume e engajamento
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px] font-bold">
+                            <th class="py-3 px-4 bg-slate-50 rounded-l-xl">Palavra-Chave / Termo de Pesquisa</th>
+                            <th class="py-3 px-4 bg-slate-50 text-right">Impressões</th>
+                            <th class="py-3 px-4 bg-slate-50 text-right">Cliques</th>
+                            <th class="py-3 px-4 bg-slate-50 text-right">CTR (%)</th>
+                            <th class="py-3 px-4 bg-slate-50 text-right rounded-r-xl">CPC Médio</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
+                        
+                        <tr class="bg-teal-50/80 border-l-4 border-teal-600 font-bold text-slate-900">
+                            <td class="py-3.5 px-4">endocrinologista são paulo</td>
+                            <td class="py-3.5 px-4 text-right font-black text-slate-900">47.520</td>
+                            <td class="py-3.5 px-4 text-right text-teal-700 font-black">2.184</td>
+                            <td class="py-3.5 px-4 text-right text-teal-800 font-black">4,60%</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-slate-900">R$ 1,76</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-bold text-slate-900 bg-indigo-50/20">
+                            <td class="py-3.5 px-4">psiquiatras sp</td>
+                            <td class="py-3.5 px-4 text-right font-black text-slate-900">37.837</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-indigo-700">1.926</td>
+                            <td class="py-3.5 px-4 text-right font-black text-indigo-800">5,09%</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-slate-900">R$ 1,89</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold text-slate-900">
+                            <td class="py-3.5 px-4">são paulo endocrinologista</td>
+                            <td class="py-3.5 px-4 text-right">33.341</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-teal-700">1.544</td>
+                            <td class="py-3.5 px-4 text-right text-slate-800">4,63%</td>
+                            <td class="py-3.5 px-4 text-right">R$ 1,68</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold text-slate-900">
+                            <td class="py-3.5 px-4">endocrinologista sp</td>
+                            <td class="py-3.5 px-4 text-right">28.330</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-teal-700">1.426</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-teal-800">5,03%</td>
+                            <td class="py-3.5 px-4 text-right">R$ 1,63</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold text-slate-900">
+                            <td class="py-3.5 px-4">ginecologistas sp</td>
+                            <td class="py-3.5 px-4 text-right">18.035</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-rose-700">738</td>
+                            <td class="py-3.5 px-4 text-right text-slate-800">4,09%</td>
+                            <td class="py-3.5 px-4 text-right">R$ 1,90</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold text-slate-900">
+                            <td class="py-3.5 px-4">consulta psiquiatra sp</td>
+                            <td class="py-3.5 px-4 text-right">14.116</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-indigo-700">652</td>
+                            <td class="py-3.5 px-4 text-right text-slate-800">4,62%</td>
+                            <td class="py-3.5 px-4 text-right">R$ 1,85</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold text-slate-900">
+                            <td class="py-3.5 px-4">endocrinologista</td>
+                            <td class="py-3.5 px-4 text-right">12.756</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-teal-700">631</td>
+                            <td class="py-3.5 px-4 text-right text-slate-800">4,95%</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-emerald-700">R$ 1,28</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold">
+                            <td class="py-3.5 px-4">psiquiatras</td>
+                            <td class="py-3.5 px-4 text-right">9.060</td>
+                            <td class="py-3.5 px-4 text-right font-semibold text-slate-800">387</td>
+                            <td class="py-3.5 px-4 text-right text-slate-700">4,27%</td>
+                            <td class="py-3.5 px-4 text-right">R$ 1,48</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold">
+                            <td class="py-3.5 px-4">são paulo ginecologista</td>
+                            <td class="py-3.5 px-4 text-right">7.898</td>
+                            <td class="py-3.5 px-4 text-right font-semibold text-slate-800">331</td>
+                            <td class="py-3.5 px-4 text-right text-slate-700">4,19%</td>
+                            <td class="py-3.5 px-4 text-right">R$ 1,94</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold">
+                            <td class="py-3.5 px-4">psiquiatras são paulo</td>
+                            <td class="py-3.5 px-4 text-right">6.808</td>
+                            <td class="py-3.5 px-4 text-right font-semibold text-slate-800">325</td>
+                            <td class="py-3.5 px-4 text-right text-slate-700">4,77%</td>
+                            <td class="py-3.5 px-4 text-right">R$ 1,94</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold">
+                            <td class="py-3.5 px-4">endocrinologistas sp</td>
+                            <td class="py-3.5 px-4 text-right">5.538</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-teal-700">291</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-teal-800">5,25%</td>
+                            <td class="py-3.5 px-4 text-right">R$ 1,72</td>
+                        </tr>
+
+                        <tr class="hover:bg-slate-50 transition-colors font-semibold">
+                            <td class="py-3.5 px-4">ginecologista sp</td>
+                            <td class="py-3.5 px-4 text-right">6.427</td>
+                            <td class="py-3.5 px-4 text-right font-semibold text-slate-800">270</td>
+                            <td class="py-3.5 px-4 text-right text-slate-700">4,20%</td>
+                            <td class="py-3.5 px-4 text-right">R$ 2,00</td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 4: Evolução de Atendimentos & Diagnóstico por Especialista (Com Botão Expansível) -->
+        <section class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-slate-200/60 space-y-6 print-card">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Prova Real de Crescimento da Equipe</span>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight">4. Atendimentos no Mês & Evolução por Especialista</h2>
+                </div>
+
+                <div class="flex items-center gap-3 flex-wrap">
+                    <span class="text-xs text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl font-medium">
+                        Início da Campanha: 03/04/2026
+                    </span>
+                    <button id="toggleSpecBtn" onclick="toggleSpecialistDetails()" class="no-print inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-sm cursor-pointer">
+                        <i id="specToggleIcon" class="fa-solid fa-chevron-down"></i>
+                        <span id="specToggleText">Ver Evolução por Especialista</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Gráfico 1: Agendamentos Totais da Clínica vs Pacientes Novos -->
+            <div class="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 sm:p-6">
+                <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Consolidado Clínica Soft: Agendamentos Totais vs. Pacientes Novos</span>
+                    <div class="flex items-center gap-4 text-xs font-bold flex-wrap">
+                        <span class="flex items-center gap-1.5 text-teal-700">
+                            <span class="w-3.5 h-3.5 rounded-md bg-teal-600 inline-block"></span> Agendamentos Totais
+                        </span>
+                        <span class="flex items-center gap-1.5 text-amber-700">
+                            <span class="w-3.5 h-3.5 rounded-md bg-amber-500 inline-block"></span> Pacientes Novos
+                        </span>
+                        <span class="flex items-center gap-1.5 text-rose-700">
+                            <span class="w-4 h-0.5 border-t-2 border-dashed border-rose-600 inline-block"></span> Início M360 (03/04)
+                        </span>
+                    </div>
+                </div>
+                <div class="relative h-72 sm:h-80 w-full">
+                    <canvas id="appointmentsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Bloco Analítico Crítico: Onde está o real crescimento (Separando Dra. Laís dos demais médicos) -->
+            <div class="p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 text-white border border-teal-500/30 shadow-lg space-y-4">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-base">
+                            <i class="fa-solid fa-magnifying-glass-chart"></i>
+                        </span>
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 block">Leitura Estratégica dos Números</span>
+                            <h3 class="text-base sm:text-lg font-black text-white tracking-tight">Por que os números mostram o crescimento real dos demais médicos?</h3>
+                        </div>
+                    </div>
+                    <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-xs font-extrabold px-3 py-1 rounded-full">
+                        +55,3% de Crescimento para o Restante da Equipe
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs leading-relaxed">
+                    <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-2">
+                        <div class="font-extrabold text-amber-300 uppercase tracking-wider text-[11px]">
+                            1. O Baseline Histórico era Puxado pela Dra. Laís
+                        </div>
+                        <p class="text-slate-200">
+                            Nos 3 meses antes do M360, a clínica tinha média de <strong>293 agendamentos/mês</strong> (e 42 novos). Porém, <strong>194 desses agendamentos (~66%) e 29 pacientes novos (~69%) já pertenciam exclusivamente à Dra. Laís Fraga</strong>, que já possuía campanha ativa e maturada conosco.
+                        </p>
+                    </div>
+
+                    <div class="bg-teal-900/40 border border-teal-500/30 rounded-2xl p-4 space-y-2">
+                        <div class="font-extrabold text-teal-300 uppercase tracking-wider text-[11px]">
+                            2. O Salto dos Demais Especialistas (De 97 para 150,6/mês)
+                        </div>
+                        <p class="text-teal-100">
+                            Quando isolamos a Dra. Laís, os <strong>demais médicos da Clínica Soft saíram de 97 para 150,6 consultas/mês (+55,3%)</strong>: destaque para <strong>Dra. Raphaella Gomes</strong> (saltou de 49 para média de <strong>89,4/mês</strong>, com pico de 141 em Junho) e <strong>Dr. Alysson Emannuel</strong> (saiu de 0 antes da campanha para média de <strong>20,6/mês</strong>, chegando a 34 em Outubro).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Container Expansível: Tabela Completa de Evolução por Especialista (Jan a Nov) -->
+            <div id="specialistBreakdownContainer" class="hidden pt-4 border-t border-slate-200 space-y-4">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <h4 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-user-doctor text-teal-600"></i>
+                        Histórico Mensal Detalhado por Especialista (Janeiro a Novembro/2026)
+                    </h4>
+                    <span class="text-[11px] text-teal-700 font-bold bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-200">
+                        Campanha da Clínica iniciada em 03/04
+                    </span>
+                </div>
+
+                <div class="overflow-x-auto bg-slate-50/70 rounded-2xl border border-slate-200/80 p-2">
+                    <table class="w-full text-left text-[11px] sm:text-xs border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px] font-bold">
+                                <th class="py-2.5 px-3 bg-white rounded-l-lg">Especialista</th>
+                                <th class="py-2.5 px-2 bg-slate-100 text-right text-slate-600">Média Pré (Jan-Mar)</th>
+                                <th class="py-2.5 px-2 bg-teal-50 text-right text-teal-800">Abr</th>
+                                <th class="py-2.5 px-2 bg-teal-50 text-right text-teal-800">Mai</th>
+                                <th class="py-2.5 px-2 bg-teal-50 text-right text-teal-800">Jun</th>
+                                <th class="py-2.5 px-2 bg-teal-50 text-right text-teal-800">Jul</th>
+                                <th class="py-2.5 px-2 bg-teal-50 text-right text-teal-800">Ago</th>
+                                <th class="py-2.5 px-2 bg-teal-50 text-right text-teal-800">Set</th>
+                                <th class="py-2.5 px-2 bg-teal-50 text-right text-teal-800">Out</th>
+                                <th class="py-2.5 px-2 bg-teal-50 text-right text-teal-800">Nov</th>
+                                <th class="py-2.5 px-3 bg-amber-50 text-right text-amber-900 rounded-r-lg">Média Pós (Abr-Nov)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200/60 font-medium text-slate-700">
+                            <tr class="bg-amber-50/40 font-bold text-slate-900">
+                                <td class="py-2.5 px-3">Laís Fraga <span class="text-[9px] bg-amber-200/80 text-amber-950 px-1.5 py-0.5 rounded ml-1">Campanha Própria</span></td>
+                                <td class="py-2.5 px-2 text-right font-semibold">194,3</td>
+                                <td class="py-2.5 px-2 text-right">223</td>
+                                <td class="py-2.5 px-2 text-right">200</td>
+                                <td class="py-2.5 px-2 text-right">183</td>
+                                <td class="py-2.5 px-2 text-right">225</td>
+                                <td class="py-2.5 px-2 text-right">184</td>
+                                <td class="py-2.5 px-2 text-right">221</td>
+                                <td class="py-2.5 px-2 text-right">184</td>
+                                <td class="py-2.5 px-2 text-right">154</td>
+                                <td class="py-2.5 px-3 text-right font-black text-slate-900">196,8</td>
+                            </tr>
+                            <tr class="bg-emerald-50/40 font-bold text-slate-900">
+                                <td class="py-2.5 px-3">Raphaella Gomes <span class="text-[9px] bg-emerald-200/80 text-emerald-950 px-1.5 py-0.5 rounded ml-1">+82%</span></td>
+                                <td class="py-2.5 px-2 text-right font-semibold">49,0</td>
+                                <td class="py-2.5 px-2 text-right">82</td>
+                                <td class="py-2.5 px-2 text-right">75</td>
+                                <td class="py-2.5 px-2 text-right font-black text-emerald-700">141</td>
+                                <td class="py-2.5 px-2 text-right">97</td>
+                                <td class="py-2.5 px-2 text-right">104</td>
+                                <td class="py-2.5 px-2 text-right">49</td>
+                                <td class="py-2.5 px-2 text-right">111</td>
+                                <td class="py-2.5 px-2 text-right">56</td>
+                                <td class="py-2.5 px-3 text-right font-black text-emerald-700">89,4</td>
+                            </tr>
+                            <tr class="bg-emerald-50/40 font-bold text-slate-900">
+                                <td class="py-2.5 px-3">Alysson Emannuel Vieira <span class="text-[9px] bg-emerald-200/80 text-emerald-950 px-1.5 py-0.5 rounded ml-1">Novo</span></td>
+                                <td class="py-2.5 px-2 text-right font-semibold">0,0</td>
+                                <td class="py-2.5 px-2 text-right">18</td>
+                                <td class="py-2.5 px-2 text-right">11</td>
+                                <td class="py-2.5 px-2 text-right">21</td>
+                                <td class="py-2.5 px-2 text-right">23</td>
+                                <td class="py-2.5 px-2 text-right">20</td>
+                                <td class="py-2.5 px-2 text-right">18</td>
+                                <td class="py-2.5 px-2 text-right font-black text-emerald-700">34</td>
+                                <td class="py-2.5 px-2 text-right">20</td>
+                                <td class="py-2.5 px-3 text-right font-black text-emerald-700">20,6</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-3 font-semibold text-slate-800">Barbara Leão</td>
+                                <td class="py-2.5 px-2 text-right">21,0</td>
+                                <td class="py-2.5 px-2 text-right">21</td>
+                                <td class="py-2.5 px-2 text-right">25</td>
+                                <td class="py-2.5 px-2 text-right">17</td>
+                                <td class="py-2.5 px-2 text-right">25</td>
+                                <td class="py-2.5 px-2 text-right">19</td>
+                                <td class="py-2.5 px-2 text-right">20</td>
+                                <td class="py-2.5 px-2 text-right">18</td>
+                                <td class="py-2.5 px-2 text-right">13</td>
+                                <td class="py-2.5 px-3 text-right font-bold">19,8</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-3 font-semibold text-slate-800">Mariana de Mattos Baratojo</td>
+                                <td class="py-2.5 px-2 text-right">11,0</td>
+                                <td class="py-2.5 px-2 text-right">6</td>
+                                <td class="py-2.5 px-2 text-right">7</td>
+                                <td class="py-2.5 px-2 text-right">8</td>
+                                <td class="py-2.5 px-2 text-right">6</td>
+                                <td class="py-2.5 px-2 text-right">10</td>
+                                <td class="py-2.5 px-2 text-right">11</td>
+                                <td class="py-2.5 px-2 text-right">11</td>
+                                <td class="py-2.5 px-2 text-right font-bold text-teal-700">14</td>
+                                <td class="py-2.5 px-3 text-right font-bold">9,1</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-3 font-semibold text-slate-800">Gabriella Galdino V. Dourado</td>
+                                <td class="py-2.5 px-2 text-right">9,3</td>
+                                <td class="py-2.5 px-2 text-right">21</td>
+                                <td class="py-2.5 px-2 text-right">9</td>
+                                <td class="py-2.5 px-2 text-right">11</td>
+                                <td class="py-2.5 px-2 text-right">5</td>
+                                <td class="py-2.5 px-2 text-right">1</td>
+                                <td class="py-2.5 px-2 text-right">0</td>
+                                <td class="py-2.5 px-2 text-right">0</td>
+                                <td class="py-2.5 px-2 text-right">0</td>
+                                <td class="py-2.5 px-3 text-right font-bold">5,9</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-3 font-semibold text-slate-800">Fernanda Amorim</td>
+                                <td class="py-2.5 px-2 text-right">6,0</td>
+                                <td class="py-2.5 px-2 text-right">0</td>
+                                <td class="py-2.5 px-2 text-right">3</td>
+                                <td class="py-2.5 px-2 text-right">2</td>
+                                <td class="py-2.5 px-2 text-right">7</td>
+                                <td class="py-2.5 px-2 text-right">4</td>
+                                <td class="py-2.5 px-2 text-right">4</td>
+                                <td class="py-2.5 px-2 text-right">1</td>
+                                <td class="py-2.5 px-2 text-right">2</td>
+                                <td class="py-2.5 px-3 text-right font-bold">2,9</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-3 font-semibold text-slate-800">Lorenna Oliveira Menezes</td>
+                                <td class="py-2.5 px-2 text-right">0,0</td>
+                                <td class="py-2.5 px-2 text-right">0</td>
+                                <td class="py-2.5 px-2 text-right">2</td>
+                                <td class="py-2.5 px-2 text-right">2</td>
+                                <td class="py-2.5 px-2 text-right">3</td>
+                                <td class="py-2.5 px-2 text-right">2</td>
+                                <td class="py-2.5 px-2 text-right">1</td>
+                                <td class="py-2.5 px-2 text-right">2</td>
+                                <td class="py-2.5 px-2 text-right">3</td>
+                                <td class="py-2.5 px-3 text-right font-bold">1,9</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-3 font-semibold text-slate-800">Carolina Silveira</td>
+                                <td class="py-2.5 px-2 text-right">0,0</td>
+                                <td class="py-2.5 px-2 text-right">0</td>
+                                <td class="py-2.5 px-2 text-right">1</td>
+                                <td class="py-2.5 px-2 text-right">0</td>
+                                <td class="py-2.5 px-2 text-right">3</td>
+                                <td class="py-2.5 px-2 text-right">2</td>
+                                <td class="py-2.5 px-2 text-right">2</td>
+                                <td class="py-2.5 px-2 text-right">0</td>
+                                <td class="py-2.5 px-2 text-right">0</td>
+                                <td class="py-2.5 px-3 text-right font-bold">1,0</td>
+                            </tr>
+                            <tr class="bg-teal-900 text-white font-extrabold">
+                                <td class="py-2.5 px-3 rounded-l-lg">Subtotal (Demais Médicos sem Laís)</td>
+                                <td class="py-2.5 px-2 text-right text-slate-30">97,0</td>
+                                <td class="py-2.5 px-2 text-right">148</td>
+                                <td class="py-2.5 px-2 text-right">134</td>
+                                <td class="py-2.5 px-2 text-right text-amber-300">202</td>
+                                <td class="py-2.5 px-2 text-right">169</td>
+                                <td class="py-2.5 px-2 text-right">162</td>
+                                <td class="py-2.5 px-2 text-right">105</td>
+                                <td class="py-2.5 px-2 text-right">177</td>
+                                <td class="py-2.5 px-2 text-right">108</td>
+                                <td class="py-2.5 px-3 text-right text-emerald-300 rounded-r-lg">150,6 (+55,3%)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 5: Performance Geográfica & Raio de Cobertura -->
+        <section class="space-y-6">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="bg-teal-100 text-teal-800 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
+                        Geolocalização Estratégica
+                    </span>
+                    <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-3 py-1 rounded-full uppercase">
+                        Paraíso / Região Paulista, São Paulo - SP (Raio Ativo de 12km)
+                    </span>
+                </div>
+                <h2 class="text-2xl font-black text-slate-900 tracking-tight">5. Performance Geográfica & Raio de Cobertura</h2>
+                <p class="text-xs text-slate-500 mt-1">Localização privilegiada no bairro Paraíso (próximo à Av. Paulista e metrô Brigadeiro/Paraíso), captando pacientes num raio de 12km.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Mapa Interativo Leaflet -->
+                <div class="lg:col-span-2 bg-white rounded-[2rem] p-6 border border-slate-200/80 shadow-sm space-y-4 print-card">
+                    <div class="flex justify-between items-center flex-wrap gap-2">
+                        <div>
+                            <h3 class="font-black text-slate-900 text-base">Sede da Clínica & Área de Atração em São Paulo</h3>
+                            <p class="text-xs text-slate-500">R. Teixeira da Silva, 34 - Cj. 63 - Paraíso, São Paulo - SP</p>
+                        </div>
+                        <div class="flex items-center gap-3 text-[10px] font-bold">
+                            <span class="flex items-center gap-1 text-amber-700">
+                                <span class="w-3 h-3 rounded-full bg-amber-500 border border-amber-700 inline-block"></span> Núcleo Imediato (5km)
+                            </span>
+                            <span class="flex items-center gap-1 text-teal-700">
+                                <span class="w-3 h-3 rounded-full bg-teal-500 border border-teal-700 inline-block"></span> Raio de Mídia (12km)
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- MAP CONTAINER -->
+                    <div id="geoMap"></div>
+
+                    <div class="bg-slate-50 border border-slate-200/80 p-3.5 rounded-2xl flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 font-bold text-sm">
+                            📍
+                        </div>
+                        <div class="text-xs text-slate-600">
+                            <p class="font-bold text-slate-900 mb-0.5">Endereço da Clínica:</p>
+                            <p class="text-slate-700 font-medium">R. Teixeira da Silva, 34 - Cj. 63 - Paraíso, São Paulo - SP</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detalhamento Geográfico VIP -->
+                <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 rounded-[2rem] p-7 text-white flex flex-col justify-between space-y-6 shadow-xl print-card">
+                    <div class="space-y-4">
+                        <span class="bg-amber-400/20 text-amber-300 text-[10px] font-bold px-3 py-1 rounded-full uppercase border border-amber-400/30">Mapeamento Eixo Paulista</span>
+                        <h3 class="text-xl font-black text-white leading-snug">Cobertura dos Principais Bairros de SP</h3>
+                        
+                        <div class="space-y-2.5 text-xs">
+                            <div class="bg-teal-900/50 p-3.5 rounded-2xl border border-teal-500/30">
+                                <span class="text-amber-300 font-bold block mb-1">Núcleo Primário (Raio 5km):</span>
+                                <p class="text-slate-300 text-[11px] leading-relaxed">
+                                    Máxima densidade no <strong>Paraíso, Jardins, Bela Vista, Vila Mariana, Aclimação, Liberdade e Higienópolis</strong>.
+                                </p>
+                            </div>
+
+                            <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700">
+                                <span class="text-teal-300 font-bold block mb-1">Abrangência Expandida (Raio 12km):</span>
+                                <p class="text-slate-300 text-[11px] leading-relaxed">
+                                    Atração ativa em <strong>Itaim Bibi, Moema, Pinheiros, Perdizes, Vila Olímpia, Saúde e Ipiranga</strong>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-700/80 text-[11px] text-slate-400">
+                        <strong>Vantagem Competitiva:</strong> O raio de 12km no coração de São Paulo permite abastecer simultaneamente as agendas de Endocrinologia, Psiquiatria, Ginecologia e Nutrição com CPC médio de apenas <strong>R$ 1,72</strong>.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 6: Reputação Digital, Prova Social & Risco de Interrupção -->
+        <section class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-slate-200/60 print-card space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Construção Acelerada de Autoridade para Toda a Equipe</span>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight">6. Reputação Digital & Prova Social na Doctoralia</h2>
+                </div>
+                <div class="flex items-center gap-1 text-amber-500">
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <span class="text-xs font-bold text-slate-800 ml-1">Nota Máxima 5.0★</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+                <!-- Card 1: Opiniões Acumuladas -->
+                <div class="bg-slate-900 text-white rounded-2xl p-6 flex flex-col justify-center relative overflow-hidden">
+                    <span class="text-xs font-bold uppercase tracking-wider text-teal-400">Patrimônio de Opiniões</span>
+                    <div class="text-4xl font-black text-amber-400 my-2">231</div>
+                    <p class="text-xs text-teal-300 font-semibold">Avaliações Positivas Consolidadas (Nota 5.0★)</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Credibilidade institucional que valida os especialistas da Clínica Soft nas buscas da região da Paulista.</p>
+                </div>
+
+                <!-- Card 2: Novas Opiniões -->
+                <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 text-emerald-900 font-extrabold text-xs uppercase tracking-wider">
+                            <i class="fa-solid fa-arrow-trend-up text-emerald-600"></i>
+                            Salto de Prova Social no Período
+                        </div>
+                        <div class="text-3xl font-black text-emerald-950 mt-2">+152 Novas Opiniões</div>
+                        <p class="text-xs text-emerald-900/90 mt-2 leading-relaxed">
+                            <strong>65,8% de todas as avaliações</strong> da clínica foram conquistadas após o início da campanha — impulsionadas pelo fluxo de <strong>18.232 acessos ao perfil</strong> e <strong>1.514 contatos telefônicos</strong>.
+                        </p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-emerald-200 text-[11px] text-emerald-950 font-bold">
+                        🌟 O que antes era concentrado em uma única médica hoje se transformou em autoridade distribuída para todo o corpo clínico.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bloco de Conclusão Estratégica para Retenção -->
+            <div class="p-5 rounded-3xl bg-amber-50 border border-amber-200/90 text-xs sm:text-sm text-slate-800 space-y-2">
+                <div class="flex items-center gap-2 text-amber-950 font-black">
+                    <i class="fa-solid fa-lightbulb text-amber-600 text-base"></i>
+                    Impacto Prático da Continuidade para os Especialistas da Clínica Soft:
+                </div>
+                <p class="leading-relaxed text-slate-700 text-xs">
+                    A campanha no Google Ads gerou <strong>12.947 cliques diretos</strong> com CPC médio extraordinariamente baixo para São Paulo (<strong>R$ 1,72</strong>), elevando em <strong>+55,3% a média mensal de agendamentos</strong> dos médicos além da Dra. Laís. Desativar o patrocínio neste momento significaria cortar o principal canal de aquisição de novos pacientes justamente para os especialistas que estão em fase de consolidação de agenda na região do Paraíso.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Rodapé Corporativo Minimalista -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-8 mt-12 text-center text-xs text-slate-400">
+        <div class="pt-8 border-t border-slate-200/80 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2 font-bold text-slate-600">
+                <span>Mídias 360</span>
+                <span>•</span>
+                <span>Doctoralia Partner</span>
+            </div>
+            <p>© 2026 Mídias 360 - Consultoria de Performance e Inteligência de Marketing Médico.</p>
+            <p class="text-[10px] text-slate-400">Relatório exclusivo para uso da Clínica Soft.</p>
+        </div>
+    </footer>
+
+    <script>
+        function toggleSpecialistDetails() {
+            const container = document.getElementById('specialistBreakdownContainer');
+            const icon = document.getElementById('specToggleIcon');
+            const text = document.getElementById('specToggleText');
+            
+            if (container.classList.contains('hidden')) {
+                container.classList.remove('hidden');
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+                text.textContent = 'Ocultar Evolução por Especialista';
+            } else {
+                container.classList.add('hidden');
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+                text.textContent = 'Ver Evolução por Especialista';
+            }
+        }
+
+        window.onload = function() {
+            // Register Plugins
+            if (typeof ChartDataLabels !== 'undefined') {
+                Chart.register(ChartDataLabels);
+            }
+            if (typeof window['chartjs-plugin-annotation'] !== 'undefined') {
+                Chart.register(window['chartjs-plugin-annotation']);
+            }
+
+            // 1. LEAFLET MAP INITIALIZATION
+            // R. Teixeira da Silva, 34 - Paraíso, São Paulo - SP (-23.5707, -46.6458)
+            const paraisoCoords = [-23.5707, -46.6458];
+            
+            const mapElement = document.getElementById('geoMap');
+            if (mapElement) {
+                const map = L.map('geoMap', {
+                    center: paraisoCoords,
+                    zoom: 11,
+                    zoomControl: true,
+                    scrollWheelZoom: false
+                });
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                }).addTo(map);
+
+                // 12km active coverage circle
+                const circle12km = L.circle(paraisoCoords, {
+                    color: '#0d9488',
+                    fillColor: '#14b8a6',
+                    fillOpacity: 0.22,
+                    radius: 12000,
+                    weight: 2.5
+                }).addTo(map);
+                circle12km.bindPopup("<b>Raio Ativo de Mídia (12km)</b><br>Paraíso, Jardins, Vila Mariana, Itaim Bibi, Moema, Pinheiros e Higienópolis.");
+
+                // 5km inner core circle
+                const circle5km = L.circle(paraisoCoords, {
+                    color: '#f59e0b',
+                    fillColor: '#fbbf24',
+                    fillOpacity: 0.35,
+                    radius: 5000,
+                    weight: 3
+                }).addTo(map);
+                circle5km.bindPopup("<b>Núcleo Imediato (5km)</b><br>Paraíso, Av. Paulista, Jardins, Bela Vista, Vila Mariana e Aclimação.");
+
+                const customIcon = L.divIcon({
+                    className: 'custom-div-icon',
+                    html: `<div style="background-color: #0d9488; width: 36px; height: 36px; border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 16px;">🏥</div>`,
+                    iconSize: [36, 36],
+                    iconAnchor: [18, 18]
+                });
+
+                const marker = L.marker(paraisoCoords, { icon: customIcon }).addTo(map);
+                marker.bindPopup(`
+                    <div style="font-family: sans-serif; font-size: 12px; padding: 2px;">
+                        <strong style="color: #0d9488; font-size: 13px;">Clínica Soft</strong><br>
+                        <span>R. Teixeira da Silva, 34 - Cj. 63</span><br>
+                        <span style="color: #64748b;">Paraíso, São Paulo - SP</span>
+                    </div>
+                `).openPopup();
+            }
+
+            // 2. CHART.JS APPOINTMENTS CHART (ANTES VS PÓS M360)
+            const chartAppElement = document.getElementById('appointmentsChart');
+            if (chartAppElement) {
+                const ctxApp = chartAppElement.getContext('2d');
+                new Chart(ctxApp, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Média 3m Antes', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro'],
+                        datasets: [
+                            {
+                                label: 'Agendamentos Totais',
+                                data: [293, 376, 280, 385, 394, 346, 326, 361, 263],
+                                backgroundColor: [
+                                    '#94a3b8',
+                                    '#0d9488', '#0d9488', '#0f766e', '#0f766e', '#0d9488', '#0d9488', '#0f766e', '#14b8a6'
+                                ],
+                                borderRadius: 8,
+                                categoryPercentage: 0.58,
+                                barPercentage: 0.82
+                            },
+                            {
+                                label: 'Pacientes Novos',
+                                data: [42, 80, 42, 54, 51, 40, 43, 37, 26],
+                                backgroundColor: [
+                                    '#fcd34d',
+                                    '#d97706', '#f59e0b', '#f59e0b', '#f59e0b', '#f59e0b', '#f59e0b', '#fbbf24', '#fbbf24'
+                                ],
+                                borderRadius: 8,
+                                categoryPercentage: 0.58,
+                                barPercentage: 0.82
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            datalabels: {
+                                anchor: 'end',
+                                align: 'top',
+                                offset: 2,
+                                formatter: function(value) { return value; },
+                                font: { family: 'Plus Jakarta Sans', weight: 'bold', size: 11 },
+                                color: '#1e293b'
+                            },
+                            annotation: {
+                                annotations: {
+                                    aprilCutoff: {
+                                        type: 'line',
+                                        xMin: 0.5,
+                                        xMax: 0.5,
+                                        borderColor: '#e11d48',
+                                        borderWidth: 2,
+                                        borderDash: [6, 4],
+                                        label: {
+                                            display: true,
+                                            content: 'Início M360 (03/04)',
+                                            position: 'start',
+                                            backgroundColor: '#ffe4e6',
+                                            color: '#9f1239',
+                                            font: {
+                                                family: 'Plus Jakarta Sans',
+                                                size: 10,
+                                                weight: 'bold'
+                                            },
+                                            padding: 5,
+                                            borderRadius: 6
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 450,
+                                ticks: { stepSize: 100 },
+                                grid: { color: '#f1f5f9' }
+                            },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+        };
+    </script>
+</body>
+</html>

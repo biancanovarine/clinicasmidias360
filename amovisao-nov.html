@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatório Executivo • Amo Oftalmologistas</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Font: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js 4.x CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Leaflet.js CDN -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            teal: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            },
+            amber: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @media print {
+      body { background-color: #ffffff !important; }
+      .no-print { display: none !important; }
+      .shadow-xl, .shadow-sm, .shadow-lg { box-shadow: none !important; }
+      .page-break { page-break-before: always; }
+      .rounded-\[2rem\] { border-radius: 1rem !important; }
+      #map { height: 350px !important; }
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-teal-500 selection:text-white">
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- HEADER PRINCIPAL -->
+    <header class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-xl shadow-slate-200/40 transition-all">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-teal-600 flex items-center justify-center text-white font-extrabold text-xl shadow-lg shadow-teal-600/30">
+              AO
+            </div>
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Amo Oftalmologistas</h1>
+              <div class="flex flex-wrap items-center gap-2 mt-1">
+                <span class="text-teal-700 font-semibold text-sm">Oftalmologia • São Paulo - SP</span>
+                <span class="text-slate-300">•</span>
+                <span class="text-slate-500 text-xs sm:text-sm font-medium">Período Analisado: 01/11/2026 - 30/11/2026</span>
+                <span class="text-slate-300">•</span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200/70">
+                  <span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
+                  Ativo desde 04/2026
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 mt-2 text-xs text-slate-500 font-medium">
+                <span>Investimento Mensal: <strong class="text-slate-800">R$ 2.500,00</strong> (R$ 1.750 Ads / R$ 750 Gestão)</span>
+                <span class="text-slate-300">•</span>
+                <span>2 Unidades em SP (Vila Mariana &amp; Lapa) • Raio de 15 km</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Badges em linha única compacta -->
+        <div class="flex items-center flex-wrap gap-2.5">
+          <!-- Selo M360 -->
+          <div class="flex items-center gap-2 bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs font-semibold tracking-wide shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+            M360
+          </div>
+
+          <!-- Selo Doctoralia com 5 Estrelas Amarelas -->
+          <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-900">
+            <span>Doctoralia • 195 Opiniões</span>
+            <span class="text-amber-500 tracking-wider">★★★★★</span>
+          </div>
+
+          <!-- Botão Exportar PDF -->
+          <button onclick="window.print()" class="no-print inline-flex items-center gap-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-3.5 py-1.5 rounded-xl font-semibold text-xs transition shadow-sm active:scale-95">
+            <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Exportar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- SEÇÃO 1: 6 KPI CARDS -->
+    <section>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+        
+        <!-- Card 1: Impressões -->
+        <div class="bg-white rounded-[2rem] p-5 border border-slate-200/60 shadow-lg shadow-slate-200/30 flex flex-col justify-between hover:border-teal-500/50 transition duration-300">
+          <div>
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Impressões</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl xl:text-3xl font-extrabold text-slate-900">25.905</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 font-medium mt-4">Exibições do anúncio em São Paulo</p>
+        </div>
+
+        <!-- Card 2: Cliques Diretos -->
+        <div class="bg-white rounded-[2rem] p-5 border border-slate-200/60 shadow-lg shadow-slate-200/30 flex flex-col justify-between hover:border-teal-500/50 transition duration-300">
+          <div>
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Cliques Diretos</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl xl:text-3xl font-extrabold text-slate-900">982</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-teal-700 font-medium mt-4">Tráfego qualificado direcionado ao perfil</p>
+        </div>
+
+        <!-- Card 3: CTR Consolidado -->
+        <div class="bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent rounded-[2rem] p-5 border-2 border-amber-400/60 shadow-lg shadow-amber-500/10 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold text-amber-900 uppercase tracking-wider">CTR</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-400 text-amber-950">+19,6%</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span class="text-2xl xl:text-3xl font-extrabold text-amber-700">3,79%</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-amber-800 font-semibold mt-4">vs 3,17% média Google Saúde</p>
+        </div>
+
+        <!-- Card 4: Acessos Doctoralia -->
+        <div class="bg-white rounded-[2rem] p-5 border border-slate-200/60 shadow-lg shadow-slate-200/30 flex flex-col justify-between hover:border-teal-500/50 transition duration-300">
+          <div>
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Acessos Perfil</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl xl:text-3xl font-extrabold text-slate-900">1.056</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-teal-800 font-bold mt-4">92,99% originados do Ads</p>
+        </div>
+
+        <!-- Card 5: Cliques no Telefone -->
+        <div class="bg-white rounded-[2rem] p-5 border border-teal-500/50 shadow-lg shadow-teal-500/10 flex flex-col justify-between hover:border-teal-600 transition duration-300">
+          <div>
+            <span class="text-[11px] font-bold text-teal-900 uppercase tracking-wider">Cliques Telefone</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl xl:text-3xl font-black text-teal-700">210</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium mt-4">6.866 exibições de chamada</p>
+        </div>
+
+        <!-- Card 6: CPC Médio -->
+        <div class="bg-white rounded-[2rem] p-5 border border-slate-200/60 shadow-lg shadow-slate-200/30 flex flex-col justify-between hover:border-teal-500/50 transition duration-300">
+          <div>
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">CPC Médio</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl xl:text-3xl font-extrabold text-slate-900">R$ 1,66</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 font-medium mt-4">Custo médio altamente competitivo em SP</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SEÇÃO 2: ESTRUTURA DE CAMPANHAS & PERFORMANCE -->
+    <section class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-lg shadow-slate-200/30">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Estrutura de Campanhas &amp; Performance</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Comparativo de impressões, cliques, chamadas e posicionamento entre Especialidade e Institucional (01/11 a 30/11).</p>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1.5 bg-slate-100 text-slate-700 rounded-xl self-start sm:self-auto">
+          2 Grupos Ativos
+        </span>
+      </div>
+
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left border-collapse min-w-[780px]">
+          <thead>
+            <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50/80">
+              <th class="py-3 px-4 rounded-l-xl">Campanha</th>
+              <th class="py-3 px-3 text-right">Impressões</th>
+              <th class="py-3 px-3 text-right">Cliques</th>
+              <th class="py-3 px-3 text-right">CTR</th>
+              <th class="py-3 px-3 text-right">Imp. Chamadas</th>
+              <th class="py-3 px-3 text-right">CPC Médio</th>
+              <th class="py-3 px-3 text-right">Topo Pg. (Top 3)</th>
+              <th class="py-3 px-3 text-right">1ª Pos. Abs.</th>
+              <th class="py-3 px-4 text-right rounded-r-xl">Ganho Leilão</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
+            <tr class="bg-teal-50/30 hover:bg-teal-50/60 transition">
+              <td class="py-3.5 px-4 font-bold text-slate-900">Especialidade</td>
+              <td class="py-3.5 px-3 text-right font-medium">25.761</td>
+              <td class="py-3.5 px-3 text-right font-bold text-teal-700">964</td>
+              <td class="py-3.5 px-3 text-right font-semibold">3,74%</td>
+              <td class="py-3.5 px-3 text-right font-medium">6.797</td>
+              <td class="py-3.5 px-3 text-right font-medium">R$ 1,67</td>
+              <td class="py-3.5 px-3 text-right font-medium">65,84%</td>
+              <td class="py-3.5 px-3 text-right font-medium">20,91%</td>
+              <td class="py-3.5 px-4 text-right font-bold text-slate-900">&lt; 10%</td>
+            </tr>
+            <tr class="bg-amber-50/40 hover:bg-amber-50 transition">
+              <td class="py-3.5 px-4 font-bold text-amber-950">Institucional</td>
+              <td class="py-3.5 px-3 text-right font-medium">144</td>
+              <td class="py-3.5 px-3 text-right font-bold text-amber-700">18</td>
+              <td class="py-3.5 px-3 text-right font-extrabold text-amber-600">12,50%</td>
+              <td class="py-3.5 px-3 text-right font-medium">69</td>
+              <td class="py-3.5 px-3 text-right font-medium">R$ 1,15</td>
+              <td class="py-3.5 px-3 text-right font-medium">67,33%</td>
+              <td class="py-3.5 px-3 text-right font-medium">40,59%</td>
+              <td class="py-3.5 px-4 text-right font-bold text-slate-900">22,35%</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="bg-slate-900 text-white font-extrabold text-xs">
+              <td class="py-3.5 px-4 rounded-l-xl">Total / Médias Consolidadas</td>
+              <td class="py-3.5 px-3 text-right text-teal-300">25.905</td>
+              <td class="py-3.5 px-3 text-right text-teal-300">982</td>
+              <td class="py-3.5 px-3 text-right text-amber-300">3,79%</td>
+              <td class="py-3.5 px-3 text-right">6.866</td>
+              <td class="py-3.5 px-3 text-right">R$ 1,66</td>
+              <td class="py-3.5 px-3 text-right">65,85%</td>
+              <td class="py-3.5 px-3 text-right">21,02%</td>
+              <td class="py-3.5 px-4 text-right rounded-r-xl">—</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 3: PRINCIPAIS TERMOS DE PESQUISA -->
+    <section class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-lg shadow-slate-200/30">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Principais Termos de Pesquisa (Palavras-Chave)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Consultas digitadas pelos pacientes em São Paulo e região da Lapa / Vila Mariana (termos idênticos consolidados).</p>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1.5 bg-teal-50 text-teal-800 border border-teal-200 rounded-xl self-start sm:self-auto">
+          Termos Mais Relevantes
+        </span>
+      </div>
+
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left border-collapse min-w-[620px]">
+          <thead>
+            <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50/80">
+              <th class="py-3 px-4 rounded-l-xl">Palavra-chave de Pesquisa</th>
+              <th class="py-3 px-4 text-right">Impressões</th>
+              <th class="py-3 px-4 text-right">Cliques</th>
+              <th class="py-3 px-4 text-right rounded-r-xl">CTR</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
+            <!-- Termo Principal em destaque -->
+            <tr class="bg-teal-50/70 border-l-4 border-teal-600 font-semibold text-teal-950">
+              <td class="py-3.5 px-4 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+                oftalmologista sp
+              </td>
+              <td class="py-3.5 px-4 text-right font-bold text-teal-900">17.373</td>
+              <td class="py-3.5 px-4 text-right font-bold text-teal-900">675</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-teal-700">3,89%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">oftalmologista (consolidado)</td>
+              <td class="py-3 px-4 text-right font-medium">4.091</td>
+              <td class="py-3 px-4 text-right font-bold text-slate-900">136</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">3,32%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">oftalmologistas sp</td>
+              <td class="py-3 px-4 text-right font-medium">1.072</td>
+              <td class="py-3 px-4 text-right font-bold text-slate-900">32</td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-800">2,99%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">clinica de oftalmologia</td>
+              <td class="py-3 px-4 text-right font-medium">666</td>
+              <td class="py-3 px-4 text-right font-medium">19</td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-800">2,85%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">oftalmoclinica sp</td>
+              <td class="py-3 px-4 text-right font-medium">353</td>
+              <td class="py-3 px-4 text-right font-medium">17</td>
+              <td class="py-3 px-4 text-right font-bold text-teal-700">4,82%</td>
+            </tr>
+            <!-- Termo de Marca -->
+            <tr class="bg-amber-50/60 hover:bg-amber-50 transition font-medium">
+              <td class="py-3 px-4 text-amber-950 font-bold">amo oftalmologistas (marca)</td>
+              <td class="py-3 px-4 text-right font-semibold">123</td>
+              <td class="py-3 px-4 text-right font-bold text-amber-800">16</td>
+              <td class="py-3 px-4 text-right font-extrabold text-amber-700">13,01%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">oftalmologista na lapa</td>
+              <td class="py-3 px-4 text-right font-medium">168</td>
+              <td class="py-3 px-4 text-right font-medium">11</td>
+              <td class="py-3 px-4 text-right font-bold text-teal-700">6,55%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">oftalmoclinica</td>
+              <td class="py-3 px-4 text-right font-medium">285</td>
+              <td class="py-3 px-4 text-right font-medium">11</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">3,86%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">clinica de oftalmologia são paulo</td>
+              <td class="py-3 px-4 text-right font-medium">386</td>
+              <td class="py-3 px-4 text-right font-medium">11</td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-800">2,85%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">clinicas oftalmologicas sp</td>
+              <td class="py-3 px-4 text-right font-medium">209</td>
+              <td class="py-3 px-4 text-right font-medium">10</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">4,78%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">oftalmologia sp</td>
+              <td class="py-3 px-4 text-right font-medium">133</td>
+              <td class="py-3 px-4 text-right font-medium">6</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">4,51%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">oftalmologista perto de mim</td>
+              <td class="py-3 px-4 text-right font-medium">35</td>
+              <td class="py-3 px-4 text-right font-medium">5</td>
+              <td class="py-3 px-4 text-right font-extrabold text-amber-600">14,29%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">oftalmologista lapa</td>
+              <td class="py-3 px-4 text-right font-medium">105</td>
+              <td class="py-3 px-4 text-right font-medium">5</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">4,76%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">clinicas oftalmologicas são paulo</td>
+              <td class="py-3 px-4 text-right font-medium">154</td>
+              <td class="py-3 px-4 text-right font-medium">5</td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-800">3,25%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">oftalmologista são paulo</td>
+              <td class="py-3 px-4 text-right font-medium">50</td>
+              <td class="py-3 px-4 text-right font-medium">3</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">6,00%</td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">oftalmologistas</td>
+              <td class="py-3 px-4 text-right font-medium">67</td>
+              <td class="py-3 px-4 text-right font-medium">3</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">4,48%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 4: HISTÓRICO DE AGENDAMENTOS TOTAIS E PACIENTES NOVOS (COM PACIENTES NOVOS POR UNIDADE NO ANO) -->
+    <section class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-lg shadow-slate-200/30">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Histórico de Agendamentos Totais e Pacientes Novos</h2>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800">
+              Janeiro a Novembro 2026
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">Acompanhamento contínuo de consultas e distribuição anual de pacientes novos por unidade (Vila Mariana, Lapa e Teleconsulta).</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-bold text-teal-900 bg-teal-50 border border-teal-200 px-3 py-1.5 rounded-xl">
+          <span>Início da Campanha: Abril/2026</span>
+        </div>
+      </div>
+
+      <!-- NOVO BLOCO: PACIENTES NOVOS POR UNIDADE NESSE ANO TODO (DOS 4.378 AGENDAMENTOS) -->
+      <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 mb-8 shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-800">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30">
+              Consolidado Anual • Aquisição por Unidade
+            </span>
+            <h3 class="text-base font-extrabold text-white mt-1.5">
+              Dos <span class="text-teal-300">4.378 agendamentos</span> nesse ano, <span class="text-amber-300">2.765 são pacientes novos</span> (63,2%)
+            </h3>
+          </div>
+          <span class="text-xs font-semibold text-slate-300 bg-slate-800 px-3 py-1.5 rounded-xl self-start sm:self-auto">
+            Distribuição por Unidade
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
+          <!-- Unidade 1: Vila Mariana -->
+          <div class="p-4 bg-teal-950/70 rounded-xl border border-teal-500/40 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-teal-300">Vila Mariana</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-500 text-slate-950">62,1% dos novos</span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span class="text-3xl font-black text-white">1.718</span>
+                <span class="text-xs text-teal-200 font-medium">pacientes novos</span>
+              </div>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-1.5 mt-3 overflow-hidden">
+              <div class="bg-teal-400 h-1.5 rounded-full" style="width: 62.1%"></div>
+            </div>
+          </div>
+
+          <!-- Unidade 2: Lapa -->
+          <div class="p-4 bg-slate-800/90 rounded-xl border border-slate-700 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Lapa</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-amber-950">37,1% dos novos</span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span class="text-3xl font-black text-white">1.026</span>
+                <span class="text-xs text-slate-300 font-medium">pacientes novos</span>
+              </div>
+            </div>
+            <div class="w-full bg-slate-700 rounded-full h-1.5 mt-3 overflow-hidden">
+              <div class="bg-amber-400 h-1.5 rounded-full" style="width: 37.1%"></div>
+            </div>
+          </div>
+
+          <!-- Modalidade: Teleconsulta -->
+          <div class="p-4 bg-slate-800/70 rounded-xl border border-slate-700/80 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Teleconsulta</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-700 text-slate-200">0,8% dos novos</span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span class="text-3xl font-black text-white">21</span>
+                <span class="text-xs text-slate-400 font-medium">pacientes novos</span>
+              </div>
+            </div>
+            <div class="w-full bg-slate-700 rounded-full h-1.5 mt-3 overflow-hidden">
+              <div class="bg-slate-400 h-1.5 rounded-full" style="width: 2%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRÁFICO HISTÓRICO COM RÓTULOS NATIVOS NÍTIDOS NAS BARRAS -->
+      <div class="h-80 sm:h-96 relative">
+        <canvas id="appointmentsHistoryChart"></canvas>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 5: PERFORMANCE GEOGRÁFICA & UNIDADES EM SÃO PAULO -->
+    <section class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-lg shadow-slate-200/30">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Performance Geográfica &amp; Cobertura em São Paulo</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Unidades na Rua Vergueiro, 2396 - Vila Mariana (Raio de 15 km) e Rua Roma, 620 - Lapa, São Paulo - SP.</p>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1.5 bg-slate-100 text-slate-700 rounded-xl self-start sm:self-auto">
+          2 Unidades SP • Raio 15 km
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        <!-- Mapa Leaflet Interativo -->
+        <div class="lg:col-span-2 rounded-2xl overflow-hidden border border-slate-200 shadow-inner h-80 sm:h-[25rem] relative">
+          <div id="map" class="w-full h-full"></div>
+        </div>
+
+        <!-- Card Lateral com os 2 Endereços -->
+        <div class="bg-slate-900 text-white rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-teal-400">Unidades &amp; Área de Abrangência</h3>
+            <p class="text-xs text-slate-300 mt-1">Captação estratégica cobrindo as zonas Sul, Oeste e Central de São Paulo.</p>
+
+            <div class="mt-4 space-y-3">
+              <!-- Endereço 1 -->
+              <div class="p-3.5 bg-teal-950/60 rounded-xl border border-teal-500/40">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-teal-300">Unidade 1 • Vila Mariana</span>
+                  <span class="text-[10px] px-2 py-0.5 bg-teal-500/20 text-teal-300 rounded font-semibold">Raio 15 km</span>
+                </div>
+                <p class="text-[11px] text-slate-200 mt-1 leading-relaxed">
+                  <strong>Rua Vergueiro, 2396</strong> - Vila Mariana, São Paulo/SP • CEP 04102-000.
+                </p>
+              </div>
+
+              <!-- Endereço 2 -->
+              <div class="p-3.5 bg-slate-800/90 rounded-xl border border-slate-700">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-amber-400">Unidade 2 • Lapa</span>
+                  <span class="text-[10px] px-2 py-0.5 bg-amber-500/20 text-amber-300 rounded font-semibold">Zona Oeste SP</span>
+                </div>
+                <p class="text-[11px] text-slate-200 mt-1 leading-relaxed">
+                  <strong>Rua Roma, 620</strong> - Lapa, São Paulo/SP • CEP 05050-090.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400">
+            O raio de 15 km da Vila Mariana integrado à unidade da Lapa cobre toda a malha metropolitana estratégica de São Paulo.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 6: AUTORIDADE & PROVA SOCIAL NA DOCTORALIA -->
+    <section class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-lg shadow-slate-200/30">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Autoridade &amp; Prova Social na Doctoralia</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Reputação consolidada em São Paulo, impulsionando a conversão dos 1.056 acessos ao perfil e 210 ligações.</p>
+        </div>
+        <div class="flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold self-start sm:self-auto">
+          <span>Doctoralia Perfil Verificado</span>
+          <span class="text-amber-500 tracking-wider">★★★★★</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Card Opiniões Totais -->
+        <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200/80 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Patrimônio de Opiniões</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-4xl font-black text-slate-900">195</span>
+              <span class="text-sm font-bold text-emerald-600">Avaliações Validadas</span>
+            </div>
+            <div class="flex items-center gap-1 text-amber-500 text-lg mt-1">
+              ★★★★★
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 mt-4 leading-relaxed">
+            Com 195 opiniões de nota máxima na Doctoralia, a Amo Oftalmologistas destaca-se pela qualidade do atendimento clínico e cirúrgico na Vila Mariana e na Lapa.
+          </p>
+        </div>
+
+        <!-- Card Novas Opiniões -->
+        <div class="p-6 bg-teal-50/60 rounded-2xl border border-teal-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-teal-800 uppercase tracking-wider">Atualizações no Período</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-600 text-white">+22 Novas</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-4xl font-black text-teal-700">22</span>
+              <span class="text-sm font-semibold text-teal-900">avaliações recentes</span>
+            </div>
+          </div>
+          <div class="mt-4 p-3 bg-white/80 rounded-xl border border-teal-200/70 text-xs text-teal-950 leading-relaxed font-medium">
+            Sabemos que mais de 70% dos pacientes que entram no perfil da clínica olham esta seção antes de agendar. O ritmo de +22 novas avaliações no mês sustenta o volume de 542 consultas em novembro.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RODAPÉ CORPORATIVO -->
+    <footer class="pt-6 pb-12 border-t border-slate-200 text-center text-xs text-slate-500">
+      <p class="font-medium">Mídias 360 • Doctoralia Partner - Consultoria de Performance e Inteligência de Marketing Médico</p>
+      <p class="text-[11px] text-slate-400 mt-1">Relatório executivo de performance • Amo Oftalmologistas — Oftalmologia.</p>
+    </footer>
+
+  </div>
+
+  <!-- SCRIPTS & CHARTS -->
+  <script>
+    // Plugin Nativo para Desenhar Rótulos de Dados Nítidos sobre as Barras
+    const nativeDataLabelsPlugin = {
+      id: 'nativeDataLabels',
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        chart.data.datasets.forEach((dataset, datasetIndex) => {
+          if (dataset.type === 'line') return;
+
+          const meta = chart.getDatasetMeta(datasetIndex);
+          meta.data.forEach((bar, index) => {
+            const val = dataset.data[index];
+            if (val !== undefined && val !== null) {
+              ctx.save();
+              ctx.font = '700 10.5px "Plus Jakarta Sans", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'bottom';
+              ctx.fillStyle = datasetIndex === 1 ? '#0f766e' : '#d97706';
+              ctx.fillText(val, bar.x, bar.y - 4);
+              ctx.restore();
+            }
+          });
+        });
+      }
+    };
+
+    // Gráfico de Histórico de Agendamentos (Janeiro a Novembro 2026)
+    const ctxHistory = document.getElementById('appointmentsHistoryChart').getContext('2d');
+    new Chart(ctxHistory, {
+      type: 'bar',
+      data: {
+        labels: [
+          'Jan', 'Fev', 'Mar', 'Abr (Início 30/04)', 'Mai', 'Jun',
+          'Jul', 'Ago', 'Set (Pico)', 'Out', 'Nov'
+        ],
+        datasets: [
+          {
+            label: 'Tendência Geral',
+            data: [293, 267, 336, 360, 326, 378, 347, 342, 591, 619, 542],
+            type: 'line',
+            borderColor: '#0f766e',
+            backgroundColor: '#0f766e',
+            borderWidth: 2,
+            borderDash: [5, 5],
+            tension: 0.35,
+            pointBackgroundColor: '#ffffff',
+            pointBorderColor: '#0f766e',
+            pointBorderWidth: 2,
+            pointRadius: 4,
+            order: 1
+          },
+          {
+            label: 'Agendamentos Totais',
+            data: [293, 267, 336, 360, 326, 378, 347, 342, 591, 619, 542],
+            backgroundColor: [
+              '#0d9488', '#0d9488', '#0d9488', '#0d9488', '#0d9488', '#0d9488',
+              '#0d9488', '#0d9488', '#0f766e', '#0f766e', '#14b8a6'
+            ],
+            borderRadius: 8,
+            order: 2
+          },
+          {
+            label: 'Pacientes Novos (1ª Consulta)',
+            data: [144, 172, 163, 182, 204, 198, 246, 218, 379, 412, 382],
+            backgroundColor: '#f59e0b',
+            borderRadius: 8,
+            order: 3
+          }
+        ]
+      },
+      plugins: [nativeDataLabelsPlugin],
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: {
+              boxWidth: 12,
+              font: { family: "'Plus Jakarta Sans'", size: 11, weight: '600' },
+              color: '#334155'
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y}`
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 700,
+            ticks: { font: { family: "'Plus Jakarta Sans'", size: 10 } },
+            grid: { color: '#f1f5f9' }
+          },
+          x: {
+            ticks: { font: { family: "'Plus Jakarta Sans'", size: 10, weight: '600' } },
+            grid: { display: false }
+          }
+        }
+      }
+    });
+
+    // Mapa Leaflet - São Paulo (Vila Mariana + Raio 15km e Lapa)
+    const vilaMarianaCoords = [-23.5892, -46.6347]; // Rua Vergueiro, 2396 - Vila Mariana
+    const lapaCoords = [-23.5245, -46.7012];        // Rua Roma, 620 - Lapa
+
+    const map = L.map('map', {
+      center: [-23.5568, -46.6679],
+      zoom: 11,
+      scrollWheelZoom: false
+    });
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19
+    }).addTo(map);
+
+    const iconUnit1 = L.divIcon({
+      className: 'custom-unit1-pin',
+      html: `<div style="background-color: #0d9488; width: 18px; height: 18px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.4);"></div>`,
+      iconSize: [18, 18],
+      iconAnchor: [9, 9]
+    });
+
+    const iconUnit2 = L.divIcon({
+      className: 'custom-unit2-pin',
+      html: `<div style="background-color: #f59e0b; width: 18px; height: 18px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.4);"></div>`,
+      iconSize: [18, 18],
+      iconAnchor: [9, 9]
+    });
+
+    L.marker(vilaMarianaCoords, { icon: iconUnit1 })
+      .addTo(map)
+      .bindPopup('<b>Amo Oftalmologistas • Vila Mariana</b><br>Rua Vergueiro, 2396 - São Paulo/SP<br>Raio de 15 km')
+      .openPopup();
+
+    L.marker(lapaCoords, { icon: iconUnit2 })
+      .addTo(map)
+      .bindPopup('<b>Amo Oftalmologistas • Lapa</b><br>Rua Roma, 620 - São Paulo/SP');
+
+    // Raio de 15 km centrado na Unidade 1 (Rua Vergueiro, 2396 - Vila Mariana)
+    L.circle(vilaMarianaCoords, {
+      color: '#0d9488',
+      fillColor: '#0d9488',
+      fillOpacity: 0.14,
+      weight: 2.5,
+      radius: 15000
+    }).addTo(map);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatório Executivo • Life Laser</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Font: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js 4.x CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Leaflet.js CDN -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            teal: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            },
+            amber: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @media print {
+      body { background-color: #ffffff !important; }
+      .no-print { display: none !important; }
+      .shadow-xl, .shadow-sm, .shadow-lg { box-shadow: none !important; }
+      .page-break { page-break-before: always; }
+      .rounded-\[2rem\] { border-radius: 1rem !important; }
+      #map { height: 350px !important; }
+      #callsDetailDrawer { display: block !important; }
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-teal-500 selection:text-white">
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- HEADER PRINCIPAL -->
+    <header class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-xl shadow-slate-200/40 transition-all">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-teal-600 flex items-center justify-center text-white font-extrabold text-xl shadow-lg shadow-teal-600/30">
+              LL
+            </div>
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Life Laser</h1>
+              <div class="flex flex-wrap items-center gap-2 mt-1">
+                <span class="text-teal-700 font-semibold text-sm">Dermatologia • Belo Horizonte - MG</span>
+                <span class="text-slate-300">•</span>
+                <span class="text-slate-500 text-xs sm:text-sm font-medium">Período Analisado: 01/10/2026 - 30/11/2026</span>
+                <span class="text-slate-300">•</span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200/70">
+                  <span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
+                  Ativo desde 08/2025
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 mt-2 text-xs text-slate-500 font-medium">
+                <span>Investimento Mensal: <strong class="text-slate-800">R$ 6.000,00</strong> (R$ 4.125 Ads / R$ 1.375 Gestão)</span>
+                <span class="text-slate-300">•</span>
+                <span>2 Unidades em BH (Cláudio Manoel &amp; Av. do Contorno) • Raio de 12 km</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Badges em linha única compacta -->
+        <div class="flex items-center flex-wrap gap-2.5">
+          <!-- Selo M360 -->
+          <div class="flex items-center gap-2 bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs font-semibold tracking-wide shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+            M360
+          </div>
+
+          <!-- Selo Doctoralia com 5 Estrelas Amarelas -->
+          <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-900">
+            <span>Doctoralia • 5.252 Opiniões</span>
+            <span class="text-amber-500 tracking-wider">★★★★★</span>
+          </div>
+
+          <!-- Botão Exportar PDF -->
+          <button onclick="window.print()" class="no-print inline-flex items-center gap-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-3.5 py-1.5 rounded-xl font-semibold text-xs transition shadow-sm active:scale-95">
+            <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Exportar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- SEÇÃO 1: 6 KPI CARDS -->
+    <section>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+        
+        <!-- Card 1: Impressões -->
+        <div class="bg-white rounded-[2rem] p-5 border border-slate-200/60 shadow-lg shadow-slate-200/30 flex flex-col justify-between hover:border-teal-500/50 transition duration-300">
+          <div>
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Impressões</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl xl:text-3xl font-extrabold text-slate-900">45.170</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 font-medium mt-4">Exibições do anúncio em Belo Horizonte</p>
+        </div>
+
+        <!-- Card 2: Cliques Diretos -->
+        <div class="bg-white rounded-[2rem] p-5 border border-slate-200/60 shadow-lg shadow-slate-200/30 flex flex-col justify-between hover:border-teal-500/50 transition duration-300">
+          <div>
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Cliques Diretos</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl xl:text-3xl font-extrabold text-slate-900">3.944</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-teal-700 font-medium mt-4">Tráfego qualificado direcionado ao perfil</p>
+        </div>
+
+        <!-- Card 3: CTR Consolidado -->
+        <div class="bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent rounded-[2rem] p-5 border-2 border-amber-400/60 shadow-lg shadow-amber-500/10 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold text-amber-900 uppercase tracking-wider">CTR</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-400 text-amber-950">+175,4%</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span class="text-2xl xl:text-3xl font-extrabold text-amber-700">8,73%</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-amber-800 font-semibold mt-4">vs 3,17% média Google Saúde</p>
+        </div>
+
+        <!-- Card 4: Acessos Doctoralia -->
+        <div class="bg-white rounded-[2rem] p-5 border border-slate-200/60 shadow-lg shadow-slate-200/30 flex flex-col justify-between hover:border-teal-500/50 transition duration-300">
+          <div>
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Acessos Perfil</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl xl:text-3xl font-extrabold text-slate-900">6.420</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-teal-800 font-bold mt-4">61,4% originados do Ads</p>
+        </div>
+
+        <!-- Card 5: Cliques no Telefone / Ligações -->
+        <div class="bg-white rounded-[2rem] p-5 border border-teal-500/50 shadow-lg shadow-teal-500/10 flex flex-col justify-between hover:border-teal-600 transition duration-300">
+          <div>
+            <span class="text-[11px] font-bold text-teal-900 uppercase tracking-wider">Cliques Telefone</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl xl:text-3xl font-black text-teal-700">1.174</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium mt-4">18.411 exibições de chamada</p>
+        </div>
+
+        <!-- Card 6: CPC Médio & Conversões -->
+        <div class="bg-white rounded-[2rem] p-5 border border-slate-200/60 shadow-lg shadow-slate-200/30 flex flex-col justify-between hover:border-teal-500/50 transition duration-300">
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">CPC Médio</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-teal-100 text-teal-800">174 Conv.</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl xl:text-3xl font-extrabold text-slate-900">R$ 2,28</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 font-medium mt-4">Custo médio altamente competitivo</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SEÇÃO 2: DETALHAMENTO DE CHAMADAS (SUBSTITUINDO BENCHMARKING & DOMÍNIO DE LEILÃO) -->
+    <section class="bg-white rounded-[2rem] p-6 lg:p-8 border-2 border-teal-500/40 shadow-xl shadow-teal-500/10 space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase tracking-wider bg-teal-600 text-white">
+              Rastreamento Telefônico • Google Ads
+            </span>
+            <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Detalhamento de Chamadas &amp; Comportamento de Atendimento</h2>
+          </div>
+          <p class="text-xs text-slate-600 mt-2 leading-relaxed max-w-4xl">
+            Dos <strong>1.174 cliques no telefone / ligações</strong> registrados no período, conseguimos rastrear <strong>134 ligações realizadas exatamente no momento do clique no anúncio</strong> (os demais contatos geraram ligações em outros momentos após a visita ao perfil ou iniciaram conversa pelo WhatsApp). Na auditoria dessas 134 chamadas imediatas, mapeamos o comportamento de atendimento da recepção:
+          </p>
+        </div>
+
+        <!-- Botão para abrir/fechar o detalhamento completo das 134 chamadas -->
+        <button id="toggleCallsBtn" onclick="toggleCallsDetail()" class="no-print shrink-0 inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl font-bold text-xs transition shadow-md active:scale-95 self-start lg:self-auto">
+          <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+          </svg>
+          <span id="toggleCallsBtnText">Ver Detalhamento das 134 Chamadas</span>
+        </button>
+      </div>
+
+      <!-- 4 CARDS DE DESTAQUE DAS CHAMADAS RASTREADAS -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <!-- Card 1: Total de Ligações Rastreadas no Clique -->
+        <div class="bg-slate-900 text-white rounded-2xl p-5 flex flex-col justify-between shadow-md">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-teal-400">Ligações no Momento do Clique</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-3xl sm:text-4xl font-black text-white">134</span>
+              <span class="text-xs text-slate-300 font-medium">chamadas diretas</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-3 pt-2.5 border-t border-slate-800">
+            58 Especialidade • 42 Institucional • 34 Serviços
+          </p>
+        </div>
+
+        <!-- Card 2: Ligações Atendidas -->
+        <div class="bg-teal-50/80 rounded-2xl p-5 border-2 border-teal-500/40 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-teal-950">Ligações Atendidas</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-600 text-white">91,8%</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-3xl sm:text-4xl font-black text-teal-700">123</span>
+              <span class="text-xs text-teal-900 font-semibold">recebidas</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-teal-950 mt-3 pt-2.5 border-t border-teal-200">
+            Excelente taxa de atendimento imediato pela equipe da clínica.
+          </p>
+        </div>
+
+        <!-- Card 3: Atendidas com Mais de 1 Minuto (> 60s) -->
+        <div class="bg-emerald-50/80 rounded-2xl p-5 border border-emerald-300 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-950">Atendidas &gt; 1 Minuto</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white">69,1% das atendidas</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-3xl sm:text-4xl font-black text-emerald-700">85</span>
+              <span class="text-xs text-emerald-900 font-semibold">ligações (&gt; 60s)</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-emerald-950 mt-3 pt-2.5 border-t border-emerald-200">
+            Conversas longas e qualificadas de agendamento (38 atendidas tiveram até 1 min).
+          </p>
+        </div>
+
+        <!-- Card 4: Ligações Perdidas -->
+        <div class="bg-amber-50/80 rounded-2xl p-5 border border-amber-300 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-950">Ligações Perdidas</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white">8,2%</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-3xl sm:text-4xl font-black text-amber-700">11</span>
+              <span class="text-xs text-amber-900 font-semibold">não atendidas</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-amber-950 mt-3 pt-2.5 border-t border-amber-200">
+            Oportunidade imediata de recuperação de pacientes em horários de pico.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- GAVETA EXPANSÍVEL COM O DETALHAMENTO DAS 134 CHAMADAS -->
+      <div id="callsDetailDrawer" class="hidden pt-4 border-t border-slate-200 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Registro Detalhado das 134 Chamadas Rastreadas</h3>
+            <p class="text-xs text-slate-500">Filtre por status ou duração para auditar ligações atendidas com mais de 1 minuto e chamadas perdidas.</p>
+          </div>
+          <!-- Filtros rápidos -->
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button onclick="filterCalls('all')" id="filter-all" class="call-filter-btn px-3 py-1.5 rounded-lg font-bold bg-slate-900 text-white transition">Todas (134)</button>
+            <button onclick="filterCalls('gt60')" id="filter-gt60" class="call-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Atendidas &gt; 1min (85)</button>
+            <button onclick="filterCalls('recebida')" id="filter-recebida" class="call-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Atendidas (123)</button>
+            <button onclick="filterCalls('perdida')" id="filter-perdida" class="call-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Perdidas (11)</button>
+          </div>
+        </div>
+
+        <div class="max-h-96 overflow-y-auto overflow-x-auto custom-scrollbar rounded-2xl border border-slate-200">
+          <table class="w-full text-left border-collapse min-w-[660px]">
+            <thead class="sticky top-0 z-10">
+              <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider bg-slate-100">
+                <th class="py-3 px-4">#</th>
+                <th class="py-3 px-4">Horário de Início</th>
+                <th class="py-3 px-4">Telefone do Autor</th>
+                <th class="py-3 px-4">Campanha</th>
+                <th class="py-3 px-4 text-right">Duração</th>
+                <th class="py-3 px-4 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="callsTableBody" class="divide-y divide-slate-100 text-xs text-slate-700 bg-white">
+              <!-- Preenchido via JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 3: ESTRUTURA DE CAMPANHAS & PERFORMANCE (COM COLUNA DE CUSTO) -->
+    <section class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-lg shadow-slate-200/30">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Estrutura de Campanhas &amp; Performance</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Detalhamento por frente de atuação entre Especialidade, Serviços e Institucional no período de 01/10 a 30/11.</p>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1.5 bg-slate-100 text-slate-700 rounded-xl self-start sm:self-auto">
+          3 Frentes Ativas • 174 Conversões
+        </span>
+      </div>
+
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left border-collapse min-w-[920px]">
+          <thead>
+            <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50/80">
+              <th class="py-3 px-4 rounded-l-xl">Campanha</th>
+              <th class="py-3 px-3 text-right">Impressões</th>
+              <th class="py-3 px-3 text-right">Cliques</th>
+              <th class="py-3 px-3 text-right">CTR</th>
+              <th class="py-3 px-3 text-right">Imp. Chamadas</th>
+              <th class="py-3 px-3 text-right">CPC Médio</th>
+              <th class="py-3 px-3 text-right">Custo</th>
+              <th class="py-3 px-3 text-right">Topo Pg. (Top 3)</th>
+              <th class="py-3 px-3 text-right">1ª Pos. Abs.</th>
+              <th class="py-3 px-3 text-right">Ganho Leilão</th>
+              <th class="py-3 px-4 text-right rounded-r-xl">Conversões</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
+            <tr class="bg-teal-50/30 hover:bg-teal-50/60 transition">
+              <td class="py-3.5 px-4 font-bold text-slate-900">Especialidade</td>
+              <td class="py-3.5 px-3 text-right font-medium">22.472</td>
+              <td class="py-3.5 px-3 text-right font-bold text-teal-700">1.968</td>
+              <td class="py-3.5 px-3 text-right font-semibold">8,76%</td>
+              <td class="py-3.5 px-3 text-right font-medium">9.086</td>
+              <td class="py-3.5 px-3 text-right font-medium">R$ 3,45</td>
+              <td class="py-3.5 px-3 text-right font-bold text-slate-900">R$ 6.792,61</td>
+              <td class="py-3.5 px-3 text-right font-medium">79,02%</td>
+              <td class="py-3.5 px-3 text-right font-medium">30,66%</td>
+              <td class="py-3.5 px-3 text-right font-bold text-slate-900">33,13%</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-teal-800">74</td>
+            </tr>
+            <tr class="hover:bg-teal-50/30 transition">
+              <td class="py-3.5 px-4 font-bold text-slate-900">Serviços</td>
+              <td class="py-3.5 px-3 text-right font-medium">20.414</td>
+              <td class="py-3.5 px-3 text-right font-bold text-teal-700">1.506</td>
+              <td class="py-3.5 px-3 text-right font-semibold">7,38%</td>
+              <td class="py-3.5 px-3 text-right font-medium">7.880</td>
+              <td class="py-3.5 px-3 text-right font-medium">R$ 1,19</td>
+              <td class="py-3.5 px-3 text-right font-bold text-slate-900">R$ 1.797,71</td>
+              <td class="py-3.5 px-3 text-right font-medium">64,61%</td>
+              <td class="py-3.5 px-3 text-right font-medium">17,25%</td>
+              <td class="py-3.5 px-3 text-right font-bold text-slate-900">17,37%</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-teal-800">42</td>
+            </tr>
+            <tr class="bg-amber-50/40 hover:bg-amber-50 transition">
+              <td class="py-3.5 px-4 font-bold text-amber-950">Institucional</td>
+              <td class="py-3.5 px-3 text-right font-medium">2.284</td>
+              <td class="py-3.5 px-3 text-right font-bold text-amber-700">470</td>
+              <td class="py-3.5 px-3 text-right font-extrabold text-amber-600">20,58%</td>
+              <td class="py-3.5 px-3 text-right font-medium">1.445</td>
+              <td class="py-3.5 px-3 text-right font-medium">R$ 0,89</td>
+              <td class="py-3.5 px-3 text-right font-bold text-amber-900">R$ 416,76</td>
+              <td class="py-3.5 px-3 text-right font-medium">72,92%</td>
+              <td class="py-3.5 px-3 text-right font-medium">61,11%</td>
+              <td class="py-3.5 px-3 text-right font-bold text-slate-900">66,50%</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-amber-800">58</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="bg-slate-900 text-white font-extrabold text-xs">
+              <td class="py-3.5 px-4 rounded-l-xl">Total / Médias Consolidadas</td>
+              <td class="py-3.5 px-3 text-right text-teal-300">45.170</td>
+              <td class="py-3.5 px-3 text-right text-teal-300">3.944</td>
+              <td class="py-3.5 px-3 text-right text-amber-300">8,73%</td>
+              <td class="py-3.5 px-3 text-right">18.411</td>
+              <td class="py-3.5 px-3 text-right">R$ 2,28</td>
+              <td class="py-3.5 px-3 text-right text-teal-300">R$ 9.007,08</td>
+              <td class="py-3.5 px-3 text-right">72,20%</td>
+              <td class="py-3.5 px-3 text-right">26,14%</td>
+              <td class="py-3.5 px-3 text-right">27,69%</td>
+              <td class="py-3.5 px-4 text-right text-emerald-300 rounded-r-xl">174</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 4: PALAVRAS-CHAVE CONSOLIDADAS (SOMADAS E COM TARJA NOS TERMOS COM CONVERSÕES) -->
+    <section class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-lg shadow-slate-200/30">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Palavras-Chave com Maior Desempenho (Consolidadas)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Termos repetidos unificados e somados, com <strong>tarja verde-esmeralda</strong> em todas as palavras-chave que geraram conversões.</p>
+        </div>
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-xl">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            Com Conversão (16 termos)
+          </span>
+          <span class="text-xs font-semibold px-3 py-1.5 bg-slate-100 text-slate-700 rounded-xl">
+            22 Termos Únicos
+          </span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left border-collapse min-w-[680px]">
+          <thead>
+            <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50/80">
+              <th class="py-3 px-4 rounded-l-xl">Palavra-Chave de Pesquisa (Unificada)</th>
+              <th class="py-3 px-4 text-right">Impressões</th>
+              <th class="py-3 px-4 text-right">Cliques</th>
+              <th class="py-3 px-4 text-right">CTR</th>
+              <th class="py-3 px-4 text-right">CPC Médio</th>
+              <th class="py-3 px-4 text-right rounded-r-xl">Conversões</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
+            <!-- 1. medico de pele (38 conv) -->
+            <tr class="bg-emerald-50/90 hover:bg-emerald-100/80 transition border-l-4 border-emerald-600 text-emerald-950 font-semibold">
+              <td class="py-3.5 px-4 flex items-center gap-2 font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                medico de pele
+              </td>
+              <td class="py-3.5 px-4 text-right font-bold">18.330</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-900">1.382</td>
+              <td class="py-3.5 px-4 text-right font-bold text-emerald-700">7,54%</td>
+              <td class="py-3.5 px-4 text-right font-medium">R$ 1,13</td>
+              <td class="py-3.5 px-4 text-right">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">38</span>
+              </td>
+            </tr>
+            <!-- 2. dermatologia belo horizonte (somado) -->
+            <tr class="bg-emerald-50/90 hover:bg-emerald-100/80 transition border-l-4 border-emerald-600 text-emerald-950 font-semibold">
+              <td class="py-3.5 px-4 flex items-center gap-2 font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                dermatologia belo horizonte
+              </td>
+              <td class="py-3.5 px-4 text-right font-bold">11.735</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-900">1.049</td>
+              <td class="py-3.5 px-4 text-right font-bold text-emerald-700">8,94%</td>
+              <td class="py-3.5 px-4 text-right font-medium">R$ 2,60</td>
+              <td class="py-3.5 px-4 text-right">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">40</span>
+              </td>
+            </tr>
+            <!-- 3. dermatologista belo horizonte (7 conv) -->
+            <tr class="bg-emerald-50/90 hover:bg-emerald-100/80 transition border-l-4 border-emerald-600 text-emerald-950 font-semibold">
+              <td class="py-3.5 px-4 flex items-center gap-2 font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                dermatologista belo horizonte
+              </td>
+              <td class="py-3.5 px-4 text-right font-bold">2.036</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-900">330</td>
+              <td class="py-3.5 px-4 text-right font-bold text-emerald-700">16,21%</td>
+              <td class="py-3.5 px-4 text-right font-medium">R$ 5,76</td>
+              <td class="py-3.5 px-4 text-right">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">7</span>
+              </td>
+            </tr>
+            <!-- 4. clinica life laser (35 conv) -->
+            <tr class="bg-emerald-50/90 hover:bg-emerald-100/80 transition border-l-4 border-emerald-600 text-emerald-950 font-semibold">
+              <td class="py-3.5 px-4 flex items-center gap-2 font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                clinica life laser
+              </td>
+              <td class="py-3.5 px-4 text-right font-bold">1.282</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-900">251</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-700">19,58%</td>
+              <td class="py-3.5 px-4 text-right font-medium">R$ 0,92</td>
+              <td class="py-3.5 px-4 text-right">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">35</span>
+              </td>
+            </tr>
+            <!-- 5. dermatologista (somado) -->
+            <tr class="bg-emerald-50/90 hover:bg-emerald-100/80 transition border-l-4 border-emerald-600 text-emerald-950 font-semibold">
+              <td class="py-3.5 px-4 flex items-center gap-2 font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                dermatologista
+              </td>
+              <td class="py-3.5 px-4 text-right font-bold">3.915</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-900">181</td>
+              <td class="py-3.5 px-4 text-right font-bold text-emerald-700">4,62%</td>
+              <td class="py-3.5 px-4 text-right font-medium">R$ 3,74</td>
+              <td class="py-3.5 px-4 text-right">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">6</span>
+              </td>
+            </tr>
+            <!-- 6. life laser (17 conv) -->
+            <tr class="bg-emerald-50/90 hover:bg-emerald-100/80 transition border-l-4 border-emerald-600 text-emerald-950 font-semibold">
+              <td class="py-3.5 px-4 flex items-center gap-2 font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                life laser
+              </td>
+              <td class="py-3.5 px-4 text-right font-bold">634</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-900">158</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-700">24,92%</td>
+              <td class="py-3.5 px-4 text-right font-medium">R$ 0,86</td>
+              <td class="py-3.5 px-4 text-right">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">17</span>
+              </td>
+            </tr>
+            <!-- 7. dermatologista bh (somado) -->
+            <tr class="bg-emerald-50/90 hover:bg-emerald-100/80 transition border-l-4 border-emerald-600 text-emerald-950 font-semibold">
+              <td class="py-3.5 px-4 flex items-center gap-2 font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                dermatologista bh
+              </td>
+              <td class="py-3.5 px-4 text-right font-bold">773</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-900">110</td>
+              <td class="py-3.5 px-4 text-right font-bold text-emerald-700">14,23%</td>
+              <td class="py-3.5 px-4 text-right font-medium">R$ 5,25</td>
+              <td class="py-3.5 px-4 text-right">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">6</span>
+              </td>
+            </tr>
+            <!-- 8. dermatologistas (2 conv) -->
+            <tr class="bg-emerald-50/90 hover:bg-emerald-100/80 transition border-l-4 border-emerald-600 text-emerald-950 font-semibold">
+              <td class="py-3.5 px-4 flex items-center gap-2 font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                dermatologistas
+              </td>
+              <td class="py-3.5 px-4 text-right font-bold">2.191</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-900">77</td>
+              <td class="py-3.5 px-4 text-right font-bold text-emerald-700">3,51%</td>
+              <td class="py-3.5 px-4 text-right font-medium">R$ 0,83</td>
+              <td class="py-3.5 px-4 text-right">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">2</span>
+              </td>
+            </tr>
+            <!-- 9. dermatologista bradesco (6 conv) -->
+            <tr class="bg-emerald-50/90 hover:bg-emerald-100/80 transition border-l-4 border-emerald-600 text-emerald-950 font-semibold">
+              <td class="py-3.5 px-4 flex items-center gap-2 font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                dermatologista bradesco
+              </td>
+              <td class="py-3.5 px-4 text-right font-bold">193</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-900">41</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-700">21,24%</td>
+              <td class="py-3.5 px-4 text-right font-medium">R$ 4,19</td>
+              <td class="py-3.5 px-4 text-right">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">6</span>
+              </td>
+            </tr>
+            <!-- 10. dermatologista perto de mim (1 conv) -->
+            <tr class="bg-emerald-50/90 hover:bg-emerald-100/80 transition border-l-4 border-emerald-600 text-emerald-950 font-semibold">
+              <td class="py-3.5 px-4 flex items-center gap-2 font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                dermatologista perto de mim
+              </td>
+              <td class="py-3.5 px-4 text-right font-bold">282</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-900">41</td>
+              <td class="py-3.5 px-4 text-right font-bold text-emerald-700">14,54%</td>
+              <td class="py-3.5 px-4 text-right font-medium">R$ 3,70</td>
+              <td class="py-3.5 px-4 text-right">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">1</span>
+              </td>
+            </tr>
+            <!-- 11. life laser dermatologia (4 conv) -->
+            <tr class="bg-emerald-50/90 hover:bg-emerald-100/80 transition border-l-4 border-emerald-600 text-emerald-950 font-semibold">
+              <td class="py-3.5 px-4 flex items-center gap-2 font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                life laser dermatologia
+              </td>
+              <td class="py-3.5 px-4 text-right font-bold">164</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-900">29</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-700">17,68%</td>
+              <td class="py-3.5 px-4 text-right font-medium">R$ 0,83</td>
+              <td class="py-3.5 px-4 text-right">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">4</span>
+              </td>
+            </tr>
+            <!-- 12. dermatologista pediátrico bh (0 conv) -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">dermatologista pediátrico bh</td>
+              <td class="py-3 px-4 text-right font-medium">328</td>
+              <td class="py-3 px-4 text-right font-medium">28</td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-700">8,54%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 5,59</td>
+              <td class="py-3 px-4 text-right text-slate-400">0</td>
+            </tr>
+            <!-- 13. dermatologista particular (1 conv) -->
+            <tr class="bg-emerald-50/90 hover:bg-emerald-100/80 transition border-l-4 border-emerald-600 text-emerald-950 font-semibold">
+              <td class="py-3.5 px-4 flex items-center gap-2 font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                dermatologista particular
+              </td>
+              <td class="py-3.5 px-4 text-right font-bold">201</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-900">27</td>
+              <td class="py-3.5 px-4 text-right font-bold text-emerald-700">13,43%</td>
+              <td class="py-3.5 px-4 text-right font-medium">R$ 3,72</td>
+              <td class="py-3.5 px-4 text-right">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">1</span>
+              </td>
+            </tr>
+            <!-- 14. dermatologista sulamérica (4 conv) -->
+            <tr class="bg-emerald-50/90 hover:bg-emerald-100/80 transition border-l-4 border-emerald-600 text-emerald-950 font-semibold">
+              <td class="py-3.5 px-4 flex items-center gap-2 font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                dermatologista sulamérica
+              </td>
+              <td class="py-3.5 px-4 text-right font-bold">105</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-900">24</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-700">22,86%</td>
+              <td class="py-3.5 px-4 text-right font-medium">R$ 4,48</td>
+              <td class="py-3.5 px-4 text-right">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">4</span>
+              </td>
+            </tr>
+            <!-- 15. tricologista bh (2 conv) -->
+            <tr class="bg-emerald-50/90 hover:bg-emerald-100/80 transition border-l-4 border-emerald-600 text-emerald-950 font-semibold">
+              <td class="py-3.5 px-4 flex items-center gap-2 font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                tricologista bh
+              </td>
+              <td class="py-3.5 px-4 text-right font-bold">234</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-900">24</td>
+              <td class="py-3.5 px-4 text-right font-bold text-emerald-700">10,26%</td>
+              <td class="py-3.5 px-4 text-right font-medium">R$ 1,17</td>
+              <td class="py-3.5 px-4 text-right">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">2</span>
+              </td>
+            </tr>
+            <!-- 16. dermatologista pediátrico (1 conv) -->
+            <tr class="bg-emerald-50/90 hover:bg-emerald-100/80 transition border-l-4 border-emerald-600 text-emerald-950 font-semibold">
+              <td class="py-3.5 px-4 flex items-center gap-2 font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                dermatologista pediátrico
+              </td>
+              <td class="py-3.5 px-4 text-right font-bold">367</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-900">23</td>
+              <td class="py-3.5 px-4 text-right font-bold text-emerald-700">6,27%</td>
+              <td class="py-3.5 px-4 text-right font-medium">R$ 3,79</td>
+              <td class="py-3.5 px-4 text-right">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">1</span>
+              </td>
+            </tr>
+            <!-- 17. belo horizonte dermatologista (0 conv) -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">belo horizonte dermatologista</td>
+              <td class="py-3 px-4 text-right font-medium">191</td>
+              <td class="py-3 px-4 text-right font-medium">23</td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-700">12,04%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 1,10</td>
+              <td class="py-3 px-4 text-right text-slate-400">0</td>
+            </tr>
+            <!-- 18. remover tatuagem bh (0 conv) -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">remover tatuagem bh</td>
+              <td class="py-3 px-4 text-right font-medium">238</td>
+              <td class="py-3 px-4 text-right font-medium">19</td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-700">7,98%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 2,51</td>
+              <td class="py-3 px-4 text-right text-slate-400">0</td>
+            </tr>
+            <!-- 19. clínica de dermatologia life laser (0 conv) -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">clínica de dermatologia life laser</td>
+              <td class="py-3 px-4 text-right font-medium">106</td>
+              <td class="py-3 px-4 text-right font-medium">17</td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-700">16,04%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 0,91</td>
+              <td class="py-3 px-4 text-right text-slate-400">0</td>
+            </tr>
+            <!-- 20. lifelaser (2 conv) -->
+            <tr class="bg-emerald-50/90 hover:bg-emerald-100/80 transition border-l-4 border-emerald-600 text-emerald-950 font-semibold">
+              <td class="py-3.5 px-4 flex items-center gap-2 font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                lifelaser
+              </td>
+              <td class="py-3.5 px-4 text-right font-bold">96</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-900">14</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-700">14,58%</td>
+              <td class="py-3.5 px-4 text-right font-medium">R$ 0,79</td>
+              <td class="py-3.5 px-4 text-right">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">2</span>
+              </td>
+            </tr>
+            <!-- 21. depilação a laser bh (0 conv) -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">depilação a laser bh</td>
+              <td class="py-3 px-4 text-right font-medium">171</td>
+              <td class="py-3 px-4 text-right font-medium">14</td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-700">8,19%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 2,33</td>
+              <td class="py-3 px-4 text-right text-slate-400">0</td>
+            </tr>
+            <!-- 22. clinica depilação a laser bh (0 conv) -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">clinica depilação a laser bh</td>
+              <td class="py-3 px-4 text-right font-medium">252</td>
+              <td class="py-3 px-4 text-right font-medium">10</td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-600">3,97%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 1,19</td>
+              <td class="py-3 px-4 text-right text-slate-400">0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 5: CONSOLIDADO DE AGENDAMENTOS & ORIGEM NA DOCTORALIA -->
+    <section class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-lg shadow-slate-200/30">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Consolidado de Agendamentos &amp; Aquisição de Pacientes</h2>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800">
+              Agenda Doctoralia
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">Volume total de consultas registradas na plataforma, divididas entre agendamento online direto e inserção via secretária.</p>
+        </div>
+        <span class="text-xs font-bold px-3 py-1.5 bg-slate-900 text-teal-300 rounded-xl self-start sm:self-auto">
+          7.215 Consultas Totais
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- 4 Cards de Métricas de Agenda (8 Colunas) -->
+        <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          
+          <!-- Card 1: Total de Agendamentos -->
+          <div class="p-6 bg-slate-900 text-white rounded-2xl flex flex-col justify-between shadow-md">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-teal-400">Agendamentos Totais</span>
+              <p class="text-4xl font-black text-white mt-2">7.215</p>
+            </div>
+            <p class="text-xs text-slate-300 mt-4 pt-3 border-t border-slate-800">
+              Volume total de pacientes agendados na agenda integrada da Life Laser.
+            </p>
+          </div>
+
+          <!-- Card 2: Pacientes Novos Identificados -->
+          <div class="p-6 bg-teal-50/80 rounded-2xl border-2 border-teal-500/40 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-teal-950">Pacientes Novos</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-600 text-white">29,5% da Agenda</span>
+              </div>
+              <p class="text-4xl font-black text-teal-700 mt-2">2.127</p>
+            </div>
+            <p class="text-xs text-teal-950 mt-4 pt-3 border-t border-teal-200">
+              Primeiras consultas identificadas na agenda da clínica, impulsionadas pelo tráfego e prova social.
+            </p>
+          </div>
+
+          <!-- Card 3: Agendamentos Online Diretos -->
+          <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Agendamento Online</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800">21,2%</span>
+              </div>
+              <p class="text-3xl font-black text-slate-900 mt-2">1.527</p>
+            </div>
+            <p class="text-xs text-slate-600 mt-4 pt-3 border-t border-slate-200">
+              Pacientes que marcaram horário de forma 100% autônoma pelo perfil Doctoralia.
+            </p>
+          </div>
+
+          <!-- Card 4: Inseridos pela Secretária -->
+          <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Via Secretária / Recepção</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">78,8%</span>
+              </div>
+              <p class="text-3xl font-black text-slate-900 mt-2">5.688</p>
+            </div>
+            <p class="text-xs text-slate-600 mt-4 pt-3 border-t border-slate-200">
+              Agendamentos inseridos pela equipe interna, incluindo os <strong>1.174 contatos telefônicos</strong> da campanha.
+            </p>
+          </div>
+
+        </div>
+
+        <!-- Gráfico Donut de Origem dos Agendamentos (4 Colunas) -->
+        <div class="lg:col-span-4 bg-slate-50 rounded-2xl p-6 border border-slate-200 flex flex-col justify-between">
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Composição da Agenda</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Online vs. Secretária</p>
+          </div>
+          <div class="h-48 relative my-3">
+            <canvas id="agendaCompositionChart"></canvas>
+          </div>
+          <div class="text-center text-[11px] text-slate-600 pt-2 border-t border-slate-200">
+            <strong>1.527</strong> Online • <strong>5.688</strong> Secretária
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 6: PERFORMANCE GEOGRÁFICA & UNIDADES EM BELO HORIZONTE -->
+    <section class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-lg shadow-slate-200/30">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Performance Geográfica &amp; Cobertura em Belo Horizonte</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Unidades na Rua Cláudio Manoel, 48 (Raio de 12 km) e Avenida do Contorno, 4747 - Belo Horizonte / MG.</p>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1.5 bg-slate-100 text-slate-700 rounded-xl self-start sm:self-auto">
+          2 Unidades • Raio 12 km
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        <!-- Mapa Leaflet Interativo -->
+        <div class="lg:col-span-2 rounded-2xl overflow-hidden border border-slate-200 shadow-inner h-80 sm:h-[25rem] relative">
+          <div id="map" class="w-full h-full"></div>
+        </div>
+
+        <!-- Card Lateral com os 2 Endereços -->
+        <div class="bg-slate-900 text-white rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-teal-400">Unidades &amp; Raio de Captação</h3>
+            <p class="text-xs text-slate-300 mt-1">Posicionamento estratégico na região centro-sul de Belo Horizonte.</p>
+
+            <div class="mt-4 space-y-3">
+              <!-- Endereço 1 -->
+              <div class="p-3.5 bg-teal-950/60 rounded-xl border border-teal-500/40">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-teal-300">Unidade 1 • Savassi / Funcionários</span>
+                  <span class="text-[10px] px-2 py-0.5 bg-teal-500/20 text-teal-300 rounded font-semibold">Raio 12 km</span>
+                </div>
+                <p class="text-[11px] text-slate-200 mt-1 leading-relaxed">
+                  <strong>Rua Cláudio Manoel, 48</strong> - 12º andar, sala 1202, Belo Horizonte/MG • CEP 30140-100.
+                </p>
+              </div>
+
+              <!-- Endereço 2 -->
+              <div class="p-3.5 bg-slate-800/90 rounded-xl border border-slate-700">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-amber-400">Unidade 2 • Av. do Contorno</span>
+                  <span class="text-[10px] px-2 py-0.5 bg-amber-500/20 text-amber-300 rounded font-semibold">Unidade BH</span>
+                </div>
+                <p class="text-[11px] text-slate-200 mt-1 leading-relaxed">
+                  <strong>Avenida do Contorno, 4747</strong> - Piso 1, Belo Horizonte/MG • CEP 30110-031.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400">
+            O raio de 12 km cobre toda a malha central e bairros nobres de Belo Horizonte, Nova Lima e Contagem.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 7: AUTORIDADE & PROVA SOCIAL NA DOCTORALIA -->
+    <section class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-lg shadow-slate-200/30">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Autoridade &amp; Prova Social na Doctoralia</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Uma das maiores reputações médicas do Brasil na plataforma, sustentando a conversão dos 6.420 acessos ao perfil.</p>
+        </div>
+        <div class="flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold self-start sm:self-auto">
+          <span>Doctoralia Perfil Verificado</span>
+          <span class="text-amber-500 tracking-wider">★★★★★</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Card Opiniões Totais -->
+        <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200/80 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Patrimônio de Opiniões</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-4xl font-black text-slate-900">5.252</span>
+              <span class="text-sm font-bold text-emerald-600">Avaliações Validadas</span>
+            </div>
+            <div class="flex items-center gap-1 text-amber-500 text-lg mt-1">
+              ★★★★★
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 mt-4 leading-relaxed">
+            Com mais de 5.200 avaliações de nota máxima na Doctoralia, a Life Laser detém autoridade absoluta em Dermatologia e tratamentos a laser em Belo Horizonte, eliminando objeções de novos pacientes.
+          </p>
+        </div>
+
+        <!-- Card Novas Opiniões -->
+        <div class="p-6 bg-teal-50/60 rounded-2xl border border-teal-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-teal-800 uppercase tracking-wider">Crescimento no Período</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-600 text-white">+267 Novas</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-4xl font-black text-teal-700">267</span>
+              <span class="text-sm font-semibold text-teal-900">avaliações recentes</span>
+            </div>
+          </div>
+          <div class="mt-4 p-3 bg-white/80 rounded-xl border border-teal-200/70 text-xs text-teal-950 leading-relaxed font-medium">
+            Sabemos que mais de 70% dos pacientes que entram no perfil da clínica olham esta seção antes de agendar. O ganho expressivo de +267 novas opiniões no período sustenta o volume de 2.127 novos pacientes na agenda.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RODAPÉ CORPORATIVO -->
+    <footer class="pt-6 pb-12 border-t border-slate-200 text-center text-xs text-slate-500">
+      <p class="font-medium">Mídias 360 • Doctoralia Partner - Consultoria de Performance e Inteligência de Marketing Médico</p>
+      <p class="text-[11px] text-slate-400 mt-1">Relatório executivo de performance • Life Laser — Dermatologia.</p>
+    </footer>
+
+  </div>
+
+  <!-- SCRIPTS & CHARTS -->
+  <script>
+    // Dados completos das 134 chamadas rastreadas (Detalhes da chamada (7).csv)
+    const trackedCallsData = [
+      {"horario": "2 de out. de 2026 15:00:00", "duracao": 270, "telefone": "--", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "2 de out. de 2026 15:00:00", "duracao": 44, "telefone": "--", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "3 de out. de 2026 09:00:00", "duracao": 59, "telefone": "--", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "5 de out. de 2026 06:00:00", "duracao": 45, "telefone": "+55 31 98110-1563", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "5 de out. de 2026 09:00:00", "duracao": 20, "telefone": "+55 31 98709-1041", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "5 de out. de 2026 10:00:00", "duracao": 131, "telefone": "+55 31 98110-1563", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "5 de out. de 2026 15:00:00", "duracao": 52, "telefone": "+55 31 98407-4583", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "6 de out. de 2026 10:00:00", "duracao": 101, "telefone": "+55 31 98407-7964", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "6 de out. de 2026 10:00:00", "duracao": 154, "telefone": "+55 31 99874-0890", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "6 de out. de 2026 11:00:00", "duracao": 165, "telefone": "+55 31 97553-2006", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "6 de out. de 2026 11:00:00", "duracao": 222, "telefone": "+55 31 97553-2006", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "6 de out. de 2026 11:00:00", "duracao": 62, "telefone": "+55 31 97553-2006", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "6 de out. de 2026 14:00:00", "duracao": 283, "telefone": "+55 31 99620-8190", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "6 de out. de 2026 16:00:00", "duracao": 94, "telefone": "+55 31 99019-1522", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "7 de out. de 2026 09:00:00", "duracao": 304, "telefone": "+55 31 99204-6100", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "7 de out. de 2026 10:00:00", "duracao": 21, "telefone": "+55 33 99823-9027", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "7 de out. de 2026 13:00:00", "duracao": 73, "telefone": "+55 31 99242-5122", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "8 de out. de 2026 11:00:00", "duracao": 133, "telefone": "+55 31 99990-5232", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "8 de out. de 2026 12:00:00", "duracao": 292, "telefone": "+55 31 98886-0205", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "8 de out. de 2026 14:00:00", "duracao": 188, "telefone": "+55 31 98811-6164", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "8 de out. de 2026 16:00:00", "duracao": 6, "telefone": "--", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "8 de out. de 2026 16:00:00", "duracao": 253, "telefone": "+55 31 99647-1336", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "9 de out. de 2026 11:00:00", "duracao": 50, "telefone": "+55 31 99891-2021", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "9 de out. de 2026 11:00:00", "duracao": 9, "telefone": "--", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "9 de out. de 2026 11:00:00", "duracao": 92, "telefone": "+55 31 99891-2021", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "10 de out. de 2026 08:00:00", "duracao": 136, "telefone": "+55 38 99737-6613", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "13 de out. de 2026 08:00:00", "duracao": 15, "telefone": "+55 31 99498-2472", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "13 de out. de 2026 11:00:00", "duracao": 142, "telefone": "+55 37 98855-7683", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "13 de out. de 2026 14:00:00", "duracao": 115, "telefone": "+55 31 98652-9205", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "13 de out. de 2026 15:00:00", "duracao": 53, "telefone": "+31 996701263", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "13 de out. de 2026 15:00:00", "duracao": 9, "telefone": "--", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "13 de out. de 2026 18:00:00", "duracao": 90, "telefone": "+55 32 99832-2313", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "14 de out. de 2026 08:00:00", "duracao": 212, "telefone": "+55 31 97128-7322", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "14 de out. de 2026 08:00:00", "duracao": 285, "telefone": "+55 31 97128-7322", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "14 de out. de 2026 10:00:00", "duracao": 11, "telefone": "--", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "14 de out. de 2026 18:00:00", "duracao": 113, "telefone": "+55 31 97128-7322", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "14 de out. de 2026 18:00:00", "duracao": 10, "telefone": "--", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "15 de out. de 2026 11:00:00", "duracao": 11, "telefone": "--", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "15 de out. de 2026 11:00:00", "duracao": 13, "telefone": "--", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "15 de out. de 2026 12:00:00", "duracao": 393, "telefone": "+55 31 98705-0955", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "15 de out. de 2026 18:00:00", "duracao": 99, "telefone": "+55 31 98705-0955", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "16 de out. de 2026 09:00:00", "duracao": 107, "telefone": "+55 31 97128-7322", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "16 de out. de 2026 11:00:00", "duracao": 187, "telefone": "+55 31 97128-7322", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "16 de out. de 2026 14:00:00", "duracao": 353, "telefone": "+55 31 99688-2413", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "19 de out. de 2026 11:00:00", "duracao": 253, "telefone": "+55 31 99997-0927", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "19 de out. de 2026 14:00:00", "duracao": 124, "telefone": "+55 31 98729-2135", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "19 de out. de 2026 15:00:00", "duracao": 107, "telefone": "+55 31 98379-0233", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "20 de out. de 2026 09:00:00", "duracao": 110, "telefone": "+55 31 98238-1037", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "20 de out. de 2026 10:00:00", "duracao": 48, "telefone": "+55 31 98238-1037", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "20 de out. de 2026 11:00:00", "duracao": 97, "telefone": "+55 35 99709-1079", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "21 de out. de 2026 10:00:00", "duracao": 24, "telefone": "+55 31 99971-1575", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "21 de out. de 2026 14:00:00", "duracao": 84, "telefone": "+55 31 98713-4159", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "22 de out. de 2026 12:00:00", "duracao": 167, "telefone": "+55 31 99106-5212", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "23 de out. de 2026 09:00:00", "duracao": 0, "telefone": "--", "status": "Perdida", "campanha": "Institucional"},
+      {"horario": "23 de out. de 2026 16:00:00", "duracao": 133, "telefone": "+55 31 99897-6018", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "26 de out. de 2026 17:00:00", "duracao": 173, "telefone": "+55 31 99290-1099", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "26 de out. de 2026 18:00:00", "duracao": 572, "telefone": "+55 31 98726-5047", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "26 de out. de 2026 19:00:00", "duracao": 76, "telefone": "+55 31 98842-4580", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "26 de out. de 2026 19:00:00", "duracao": 74, "telefone": "+55 31 98842-4580", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "27 de out. de 2026 08:00:00", "duracao": 79, "telefone": "+55 31 98803-5694", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "27 de out. de 2026 09:00:00", "duracao": 117, "telefone": "+55 31 97209-4400", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "27 de out. de 2026 18:00:00", "duracao": 85, "telefone": "+55 31 98251-6086", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "27 de out. de 2026 18:00:00", "duracao": 219, "telefone": "+55 31 98251-6086", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "28 de out. de 2026 14:00:00", "duracao": 8, "telefone": "--", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "29 de out. de 2026 13:00:00", "duracao": 221, "telefone": "+55 31 97156-1001", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "29 de out. de 2026 14:00:00", "duracao": 70, "telefone": "+55 31 99167-8805", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "30 de out. de 2026 15:00:00", "duracao": 69, "telefone": "+55 31 98441-4104", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "30 de out. de 2026 16:00:00", "duracao": 171, "telefone": "+55 31 98660-0223", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "2 de nov. de 2026 16:00:00", "duracao": 119, "telefone": "+55 31 98379-0233", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "3 de nov. de 2026 09:00:00", "duracao": 40, "telefone": "+55 31 98801-2434", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "3 de nov. de 2026 09:00:00", "duracao": 21, "telefone": "+55 31 99123-1570", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "3 de nov. de 2026 11:00:00", "duracao": 86, "telefone": "+55 31 99796-9299", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "3 de nov. de 2026 12:00:00", "duracao": 83, "telefone": "+55 31 98514-1142", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "3 de nov. de 2026 16:00:00", "duracao": 57, "telefone": "+55 31 99701-5917", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "4 de nov. de 2026 09:00:00", "duracao": 270, "telefone": "+55 21 97433-5838", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "4 de nov. de 2026 10:00:00", "duracao": 267, "telefone": "+55 31 98514-8044", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "4 de nov. de 2026 11:00:00", "duracao": 125, "telefone": "+55 21 97433-5838", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "4 de nov. de 2026 11:00:00", "duracao": 286, "telefone": "+55 31 98457-0449", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "4 de nov. de 2026 13:00:00", "duracao": 167, "telefone": "+55 31 99839-5350", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "4 de nov. de 2026 14:00:00", "duracao": 106, "telefone": "+55 31 99178-6568", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "4 de nov. de 2026 16:00:00", "duracao": 71, "telefone": "+55 35 98856-4942", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "5 de nov. de 2026 07:00:00", "duracao": 84, "telefone": "+55 31 99981-6383", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "5 de nov. de 2026 14:00:00", "duracao": 89, "telefone": "+55 31 98567-5666", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "5 de nov. de 2026 14:00:00", "duracao": 126, "telefone": "+55 31 99639-7098", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "6 de nov. de 2026 09:00:00", "duracao": 188, "telefone": "+55 31 99201-4066", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "9 de nov. de 2026 10:00:00", "duracao": 33, "telefone": "+55 31 98863-7821", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "10 de nov. de 2026 10:00:00", "duracao": 13, "telefone": "--", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "10 de nov. de 2026 13:00:00", "duracao": 0, "telefone": "--", "status": "Perdida", "campanha": "Serviços"},
+      {"horario": "10 de nov. de 2026 14:00:00", "duracao": 199, "telefone": "+55 31 98625-0553", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "10 de nov. de 2026 14:00:00", "duracao": 206, "telefone": "+55 31 99901-1386", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "10 de nov. de 2026 15:00:00", "duracao": 26, "telefone": "+55 31 98881-9901", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "11 de nov. de 2026 11:00:00", "duracao": 66, "telefone": "+55 31 99981-4608", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "11 de nov. de 2026 12:00:00", "duracao": 83, "telefone": "+55 31 97103-4823", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "12 de nov. de 2026 11:00:00", "duracao": 19, "telefone": "+55 31 99398-2446", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "12 de nov. de 2026 13:00:00", "duracao": 0, "telefone": "--", "status": "Perdida", "campanha": "Institucional"},
+      {"horario": "13 de nov. de 2026 07:00:00", "duracao": 93, "telefone": "+55 31 99408-4114", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "16 de nov. de 2026 10:00:00", "duracao": 84, "telefone": "+55 31 97229-7297", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "16 de nov. de 2026 10:00:00", "duracao": 74, "telefone": "+55 31 97229-7297", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "16 de nov. de 2026 11:00:00", "duracao": 9, "telefone": "--", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "16 de nov. de 2026 13:00:00", "duracao": 71, "telefone": "+55 31 98888-2238", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "17 de nov. de 2026 08:00:00", "duracao": 193, "telefone": "+55 31 98773-8820", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "18 de nov. de 2026 08:00:00", "duracao": 59, "telefone": "+55 31 98704-0397", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "18 de nov. de 2026 09:00:00", "duracao": 9, "telefone": "--", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "18 de nov. de 2026 14:00:00", "duracao": 446, "telefone": "+55 33 98882-8183", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "18 de nov. de 2026 18:00:00", "duracao": 0, "telefone": "--", "status": "Perdida", "campanha": "Especialidade"},
+      {"horario": "18 de nov. de 2026 18:00:00", "duracao": 65, "telefone": "+55 31 99982-0899", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "18 de nov. de 2026 18:00:00", "duracao": 68, "telefone": "+55 31 99982-0899", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "23 de nov. de 2026 11:00:00", "duracao": 59, "telefone": "+55 31 99956-0096", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "23 de nov. de 2026 14:00:00", "duracao": 57, "telefone": "+55 31 98457-7979", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "24 de nov. de 2026 08:00:00", "duracao": 74, "telefone": "+55 31 99713-1964", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "24 de nov. de 2026 12:00:00", "duracao": 51, "telefone": "+55 31 98616-9404", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "24 de nov. de 2026 16:00:00", "duracao": 114, "telefone": "+55 34 99103-8066", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "25 de nov. de 2026 08:00:00", "duracao": 80, "telefone": "+55 35 98424-6883", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "25 de nov. de 2026 10:00:00", "duracao": 60, "telefone": "+55 31 99814-2707", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "25 de nov. de 2026 11:00:00", "duracao": 130, "telefone": "+55 31 98542-5113", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "25 de nov. de 2026 11:00:00", "duracao": 73, "telefone": "+55 31 97131-0767", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "25 de nov. de 2026 13:00:00", "duracao": 49, "telefone": "+55 31 98959-6422", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "25 de nov. de 2026 14:00:00", "duracao": 10, "telefone": "--", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "25 de nov. de 2026 14:00:00", "duracao": 142, "telefone": "+55 31 98726-2832", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "25 de nov. de 2026 15:00:00", "duracao": 67, "telefone": "+55 31 99856-5665", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "25 de nov. de 2026 16:00:00", "duracao": 54, "telefone": "+55 31 98319-0226", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "26 de nov. de 2026 10:00:00", "duracao": 21, "telefone": "+55 31 98872-9142", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "26 de nov. de 2026 21:00:00", "duracao": 0, "telefone": "--", "status": "Perdida", "campanha": "Especialidade"},
+      {"horario": "27 de nov. de 2026 09:00:00", "duracao": 0, "telefone": "--", "status": "Perdida", "campanha": "Especialidade"},
+      {"horario": "27 de nov. de 2026 09:00:00", "duracao": 0, "telefone": "--", "status": "Perdida", "campanha": "Institucional"},
+      {"horario": "27 de nov. de 2026 14:00:00", "duracao": 0, "telefone": "--", "status": "Perdida", "campanha": "Serviços"},
+      {"horario": "27 de nov. de 2026 14:00:00", "duracao": 0, "telefone": "--", "status": "Perdida", "campanha": "Institucional"},
+      {"horario": "27 de nov. de 2026 14:00:00", "duracao": 0, "telefone": "--", "status": "Perdida", "campanha": "Institucional"},
+      {"horario": "27 de nov. de 2026 14:00:00", "duracao": 0, "telefone": "--", "status": "Perdida", "campanha": "Institucional"},
+      {"horario": "30 de nov. de 2026 09:00:00", "duracao": 78, "telefone": "+55 31 99692-4352", "status": "Recebida", "campanha": "Institucional"},
+      {"horario": "30 de nov. de 2026 11:00:00", "duracao": 158, "telefone": "+55 98 98279-9750", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "30 de nov. de 2026 16:00:00", "duracao": 149, "telefone": "+55 31 99642-5387", "status": "Recebida", "campanha": "Especialidade"},
+      {"horario": "30 de nov. de 2026 17:00:00", "duracao": 55, "telefone": "+55 31 98452-8987", "status": "Recebida", "campanha": "Serviços"},
+      {"horario": "30 de nov. de 2026 19:00:00", "duracao": 189, "telefone": "+55 31 98858-6087", "status": "Recebida", "campanha": "Serviços"}
+    ];
+
+    function formatDuration(sec) {
+      if (sec === 0) return '0s';
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return m > 0 ? `${m}m ${s}s (${sec}s)` : `${sec}s`;
+    }
+
+    function renderCallsTable(filterType = 'all') {
+      const tbody = document.getElementById('callsTableBody');
+      const filtered = trackedCallsData.filter(item => {
+        if (filterType === 'gt60') return item.status === 'Recebida' && item.duracao > 60;
+        if (filterType === 'recebida') return item.status === 'Recebida';
+        if (filterType === 'perdida') return item.status === 'Perdida';
+        return true;
+      });
+
+      tbody.innerHTML = filtered.map((c, idx) => {
+        const isPerdida = c.status === 'Perdida';
+        const isGt60 = c.status === 'Recebida' && c.duracao > 60;
+        const rowClass = isPerdida
+          ? 'bg-amber-50/70 hover:bg-amber-100/70'
+          : isGt60
+            ? 'bg-emerald-50/50 hover:bg-emerald-50'
+            : 'hover:bg-slate-50';
+
+        const statusBadge = isPerdida
+          ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white">Perdida</span>'
+          : isGt60
+            ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white">Atendida &gt; 1min</span>'
+            : '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800">Atendida</span>';
+
+        return `
+          <tr class="${rowClass} transition">
+            <td class="py-2.5 px-4 text-slate-400 font-semibold">${idx + 1}</td>
+            <td class="py-2.5 px-4 font-medium text-slate-800">${c.horario}</td>
+            <td class="py-2.5 px-4 font-mono text-slate-700">${c.telefone}</td>
+            <td class="py-2.5 px-4 font-semibold text-slate-700">${c.campanha}</td>
+            <td class="py-2.5 px-4 text-right font-bold ${isGt60 ? 'text-emerald-700' : 'text-slate-700'}">${formatDuration(c.duracao)}</td>
+            <td class="py-2.5 px-4 text-center">${statusBadge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterCalls(type) {
+      document.querySelectorAll('.call-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-slate-900', 'text-white', 'font-bold');
+        btn.classList.add('bg-slate-100', 'text-slate-700', 'font-semibold');
+      });
+      const activeBtn = document.getElementById(`filter-${type}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-slate-100', 'text-slate-700', 'font-semibold');
+        activeBtn.classList.add('bg-slate-900', 'text-white', 'font-bold');
+      }
+      renderCallsTable(type);
+    }
+
+    function toggleCallsDetail() {
+      const drawer = document.getElementById('callsDetailDrawer');
+      const btnText = document.getElementById('toggleCallsBtnText');
+      const isHidden = drawer.classList.contains('hidden');
+      if (isHidden) {
+        drawer.classList.remove('hidden');
+        btnText.textContent = 'Ocultar Detalhamento das Chamadas';
+      } else {
+        drawer.classList.add('hidden');
+        btnText.textContent = 'Ver Detalhamento das 134 Chamadas';
+      }
+    }
+
+    // Renderizar tabela inicial
+    renderCallsTable('all');
+
+    // Gráfico Donut de Composição da Agenda (Online vs Secretária)
+    const ctxAgenda = document.getElementById('agendaCompositionChart').getContext('2d');
+    new Chart(ctxAgenda, {
+      type: 'doughnut',
+      data: {
+        labels: ['Agendamento Online', 'Via Secretária'],
+        datasets: [{
+          data: [1527, 5688],
+          backgroundColor: ['#0d9488', '#1e293b'],
+          borderWidth: 2,
+          borderColor: '#f8fafc'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '66%',
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              boxWidth: 10,
+              font: { family: "'Plus Jakarta Sans'", size: 10, weight: '600' }
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => `${ctx.label}: ${ctx.parsed.toLocaleString('pt-BR')} consultas`
+            }
+          }
+        }
+      }
+    });
+
+    // Mapa Leaflet - Belo Horizonte (2 Unidades + Raio de 12 km no Endereço 1)
+    const unit1Coords = [-19.9365, -43.9308]; // Rua Cláudio Manoel, 48 - Funcionários/Savassi, BH
+    const unit2Coords = [-19.9395, -43.9248]; // Av. do Contorno, 4747 - Serra/Funcionários, BH
+
+    const map = L.map('map', {
+      center: [-19.9380, -43.9278],
+      zoom: 12,
+      scrollWheelZoom: false
+    });
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19
+    }).addTo(map);
+
+    const iconUnit1 = L.divIcon({
+      className: 'custom-unit1-pin',
+      html: `<div style="background-color: #0d9488; width: 18px; height: 18px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.4);"></div>`,
+      iconSize: [18, 18],
+      iconAnchor: [9, 9]
+    });
+
+    const iconUnit2 = L.divIcon({
+      className: 'custom-unit2-pin',
+      html: `<div style="background-color: #f59e0b; width: 18px; height: 18px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.4);"></div>`,
+      iconSize: [18, 18],
+      iconAnchor: [9, 9]
+    });
+
+    L.marker(unit1Coords, { icon: iconUnit1 })
+      .addTo(map)
+      .bindPopup('<b>Life Laser • Unidade 1</b><br>Rua Cláudio Manoel, 48 - 12º andar, sala 1202<br>Raio de 12 km')
+      .openPopup();
+
+    L.marker(unit2Coords, { icon: iconUnit2 })
+      .addTo(map)
+      .bindPopup('<b>Life Laser • Unidade 2</b><br>Avenida do Contorno, 4747 - Piso 1');
+
+    // Raio de 12 km centrado no Endereço 1 (Cláudio Manoel, 48)
+    L.circle(unit1Coords, {
+      color: '#0d9488',
+      fillColor: '#0d9488',
+      fillOpacity: 0.15,
+      weight: 2.5,
+      radius: 12000
+    }).addTo(map);
+  </script>
+</body>
+</html>

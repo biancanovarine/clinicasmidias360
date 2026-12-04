@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatório Executivo • Clínica Amet</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Font: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js 4.x CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Leaflet.js CDN -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            teal: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            },
+            amber: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @media print {
+      body { background-color: #ffffff !important; }
+      .no-print { display: none !important; }
+      .shadow-xl, .shadow-sm, .shadow-lg { box-shadow: none !important; }
+      .page-break { page-break-before: always; }
+      .rounded-\[2rem\] { border-radius: 1rem !important; }
+      #map { height: 350px !important; }
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-teal-500 selection:text-white">
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- HEADER PRINCIPAL -->
+    <header class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-xl shadow-slate-200/40 transition-all">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-teal-600 flex items-center justify-center text-white font-extrabold text-xl shadow-lg shadow-teal-600/30">
+              CA
+            </div>
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Clínica Amet</h1>
+              <div class="flex flex-wrap items-center gap-2 mt-1">
+                <span class="text-teal-700 font-semibold text-sm">Vacinação • Bela Vista, São Paulo - SP</span>
+                <span class="text-slate-300">•</span>
+                <span class="text-slate-500 text-xs sm:text-sm font-medium">Período Analisado: 28/05/2026 (Início) - 30/11/2026</span>
+                <span class="text-slate-300">•</span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200/70">
+                  <span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
+                  Raio Ativo: 8 km
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 mt-2 text-xs text-slate-500 font-medium">
+                <span>Investimento Mensal: <strong class="text-slate-800">R$ 3.000,00</strong> (R$ 2.100 Ads / R$ 900 Gestão)</span>
+                <span class="text-slate-300">•</span>
+                <span>Rua Itapeva, 500 - 9º Andar (Conj. B), Bela Vista - São Paulo/SP</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Badges em linha única compacta -->
+        <div class="flex items-center flex-wrap gap-2.5">
+          <!-- Selo M360 -->
+          <div class="flex items-center gap-2 bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs font-semibold tracking-wide shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+            M360
+          </div>
+
+          <!-- Selo Doctoralia com 5 Estrelas Amarelas -->
+          <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-900">
+            <span>Doctoralia • 50 Opiniões</span>
+            <span class="text-amber-500 tracking-wider">★★★★★</span>
+          </div>
+
+          <!-- Botão Exportar PDF -->
+          <button onclick="window.print()" class="no-print inline-flex items-center gap-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-3.5 py-1.5 rounded-xl font-semibold text-xs transition shadow-sm active:scale-95">
+            <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Exportar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- SEÇÃO 1: 6 KPI CARDS -->
+    <section>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+        
+        <!-- Card 1: Impressões -->
+        <div class="bg-white rounded-[2rem] p-5 border border-slate-200/60 shadow-lg shadow-slate-200/30 flex flex-col justify-between hover:border-teal-500/50 transition duration-300">
+          <div>
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Impressões</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl xl:text-3xl font-extrabold text-slate-900">87.118</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 font-medium mt-4">Exibições em Vacinação e Marca (SP)</p>
+        </div>
+
+        <!-- Card 2: Cliques Diretos -->
+        <div class="bg-white rounded-[2rem] p-5 border border-slate-200/60 shadow-lg shadow-slate-200/30 flex flex-col justify-between hover:border-teal-500/50 transition duration-300">
+          <div>
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Cliques Diretos</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl xl:text-3xl font-extrabold text-slate-900">6.116</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-teal-700 font-medium mt-4">Pacientes direcionados ao perfil</p>
+        </div>
+
+        <!-- Card 3: CTR Consolidado -->
+        <div class="bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent rounded-[2rem] p-5 border-2 border-amber-400/60 shadow-lg shadow-amber-500/10 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold text-amber-900 uppercase tracking-wider">CTR</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-400 text-amber-950">+121,5%</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span class="text-2xl xl:text-3xl font-extrabold text-amber-700">7,02%</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-amber-800 font-semibold mt-4">vs 3,17% média Google Saúde</p>
+        </div>
+
+        <!-- Card 4: Acessos Perfil (REFORÇO DE DESTAQUE PARA O ANTES: 15/mês) -->
+        <div class="bg-gradient-to-br from-teal-50 via-white to-emerald-50/60 rounded-[2rem] p-5 border-2 border-teal-500/60 shadow-lg shadow-teal-500/10 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-extrabold text-teal-950 uppercase tracking-wider">Acessos Perfil</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-amber-950 shadow-sm">Antes: 15/mês</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span class="text-2xl xl:text-3xl font-black text-teal-800">6.202</span>
+              <span class="text-[10px] font-extrabold text-emerald-700">(68,9x)</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-teal-900 font-bold mt-4 leading-snug">De 15/mês pré-M360 para ~1.034/mês</p>
+        </div>
+
+        <!-- Card 5: Cliques Telefone (COM OBSERVAÇÃO "LEADS GERADOS") -->
+        <div class="bg-white rounded-[2rem] p-5 border-2 border-teal-500/50 shadow-lg shadow-teal-500/10 flex flex-col justify-between hover:border-teal-600 transition duration-300">
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold text-teal-900 uppercase tracking-wider">Cliques Telefone</span>
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-teal-600 text-white uppercase tracking-wide">Leads Gerados</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl xl:text-3xl font-black text-teal-700">1.097</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 font-semibold mt-4">Leads gerados (1.028 Camp. + 69 Perfil)</p>
+        </div>
+
+        <!-- Card 6: CPC Médio -->
+        <div class="bg-white rounded-[2rem] p-5 border border-slate-200/60 shadow-lg shadow-slate-200/30 flex flex-col justify-between hover:border-teal-500/50 transition duration-300">
+          <div>
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">CPC Médio</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-2xl xl:text-3xl font-extrabold text-slate-900">R$ 2,09</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 font-medium mt-4">Custo médio altamente eficiente em SP</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SEÇÃO 2: ESTRUTURA DE CAMPANHAS & RECONCILIAÇÃO DISCRETA DE INVESTIMENTO -->
+    <section class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-lg shadow-slate-200/30 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Estrutura de Campanhas &amp; Transparência de Investimento</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Detalhamento integral da frente de Vacinação (Serviços e Institucional) e confirmação do investimento executado no ciclo de 6 meses.</p>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1.5 bg-slate-100 text-slate-700 rounded-xl self-start sm:self-auto">
+          Ciclo de 6 Meses • Vacinação
+        </span>
+      </div>
+
+      <!-- TABELA DE CAMPANHAS -->
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left border-collapse min-w-[780px]">
+          <thead>
+            <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50/80">
+              <th class="py-3 px-4 rounded-l-xl">Campanha</th>
+              <th class="py-3 px-3 text-right">Impressões</th>
+              <th class="py-3 px-3 text-right">Cliques</th>
+              <th class="py-3 px-3 text-right">CTR</th>
+              <th class="py-3 px-3 text-right">CPC Médio</th>
+              <th class="py-3 px-3 text-right">Custo Executado</th>
+              <th class="py-3 px-3 text-right">Topo Pg. (Top 3)</th>
+              <th class="py-3 px-3 text-right">1ª Pos. Abs.</th>
+              <th class="py-3 px-4 text-right rounded-r-xl">Ganho Leilão</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
+            <tr class="bg-teal-50/30 hover:bg-teal-50/60 transition">
+              <td class="py-3.5 px-4 font-bold text-slate-900">Serviços (Vacinação Particular)</td>
+              <td class="py-3.5 px-3 text-right font-medium">86.498</td>
+              <td class="py-3.5 px-3 text-right font-bold text-teal-700">6.047</td>
+              <td class="py-3.5 px-3 text-right font-semibold">6,99%</td>
+              <td class="py-3.5 px-3 text-right font-medium">R$ 2,10</td>
+              <td class="py-3.5 px-3 text-right font-bold text-slate-900">R$ 12.672,29</td>
+              <td class="py-3.5 px-3 text-right font-medium">75,72%</td>
+              <td class="py-3.5 px-3 text-right font-medium">20,07%</td>
+              <td class="py-3.5 px-4 text-right font-bold text-slate-900">20,69%</td>
+            </tr>
+            <tr class="bg-amber-50/40 hover:bg-amber-50 transition">
+              <td class="py-3.5 px-4 font-bold text-amber-950">Institucional (Clínica Amet)</td>
+              <td class="py-3.5 px-3 text-right font-medium">620</td>
+              <td class="py-3.5 px-3 text-right font-bold text-amber-700">69</td>
+              <td class="py-3.5 px-3 text-right font-extrabold text-amber-600">11,13%</td>
+              <td class="py-3.5 px-3 text-right font-medium">R$ 1,79</td>
+              <td class="py-3.5 px-3 text-right font-bold text-amber-900">R$ 123,65</td>
+              <td class="py-3.5 px-3 text-right font-medium">61,15%</td>
+              <td class="py-3.5 px-3 text-right font-medium">51,56%</td>
+              <td class="py-3.5 px-4 text-right font-bold text-slate-900">33,28%</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="bg-slate-900 text-white font-extrabold text-xs">
+              <td class="py-3.5 px-4 rounded-l-xl">Total / Médias Consolidadas</td>
+              <td class="py-3.5 px-3 text-right text-teal-300">87.118</td>
+              <td class="py-3.5 px-3 text-right text-teal-300">6.116</td>
+              <td class="py-3.5 px-3 text-right text-amber-300">7,02%</td>
+              <td class="py-3.5 px-3 text-right">R$ 2,09</td>
+              <td class="py-3.5 px-3 text-right text-teal-300">R$ 12.795,94</td>
+              <td class="py-3.5 px-3 text-right">75,62%</td>
+              <td class="py-3.5 px-3 text-right">20,29%</td>
+              <td class="py-3.5 px-4 text-right rounded-r-xl">20,78%</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- QUADRO DISCRETO DE RECONCILIAÇÃO DE VERBA (6 MESES x R$ 2.100) -->
+      <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/90">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200/80">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+              Reconciliação de Verba: Orçamento Previsto (6 Meses) vs. Gasto Real no Google Ads
+            </h3>
+          </div>
+          <span class="text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg self-start sm:self-auto">
+            100% da Verba Aplicada (+R$ 195,94 de entrega extra)
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3.5 text-xs">
+          <!-- Item 1: Orçamento Previsto 6 Meses -->
+          <div class="p-3.5 bg-white rounded-xl border border-slate-200/80 flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Verba Ads Prevista (6 Meses)</span>
+              <p class="text-xl font-extrabold text-slate-800 mt-1">R$ 12.600,00</p>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-2">
+              Cálculo contratual: <strong>6 meses × R$ 2.100,00/mês</strong> direcionados diretamente para mídia no Google Ads.
+            </p>
+          </div>
+
+          <!-- Item 2: Total Gasto Real -->
+          <div class="p-3.5 bg-white rounded-xl border border-slate-200/80 flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Efetivamente Gasto</span>
+              <p class="text-xl font-extrabold text-teal-800 mt-1">R$ 12.795,94</p>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-2">
+              <strong>R$ 12.672,29</strong> em Serviços (99,0%) + <strong>R$ 123,65</strong> em Institucional (1,0%), confirmando aplicação integral.
+            </p>
+          </div>
+
+          <!-- Item 3: Retorno Unitário da Verba -->
+          <div class="p-3.5 bg-white rounded-xl border border-slate-200/80 flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Eficiência por Lead &amp; Acesso</span>
+              <p class="text-xl font-extrabold text-slate-800 mt-1">R$ 11,66 <span class="text-xs font-medium text-slate-500">/ lead telefônico</span></p>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-2">
+              O investimento gerou <strong>6.116 cliques</strong> (R$ 2,09/clique), <strong>6.202 acessos ao perfil</strong> e <strong>1.097 leads telefônicos</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 3: PALAVRAS-CHAVE CONSOLIDADAS -->
+    <section class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-lg shadow-slate-200/30">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Palavras-Chave com Maior Desempenho (Consolidadas)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Termos de busca na frente de Vacinação (Herpes Zóster, HPV, Dengue, Meningite, dTpa, Gripe) e marca Clínica Amet unificados.</p>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1.5 bg-teal-50 text-teal-800 border border-teal-200 rounded-xl self-start sm:self-auto">
+          24 Termos Únicos Consolidados
+        </span>
+      </div>
+
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left border-collapse min-w-[650px]">
+          <thead>
+            <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50/80">
+              <th class="py-3 px-4 rounded-l-xl">Palavra-Chave de Pesquisa (Unificada)</th>
+              <th class="py-3 px-4 text-right">Impressões</th>
+              <th class="py-3 px-4 text-right">Cliques</th>
+              <th class="py-3 px-4 text-right">CTR</th>
+              <th class="py-3 px-4 text-right rounded-r-xl">CPC Médio</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
+            <!-- 1. clinica de vacinação em sp -->
+            <tr class="bg-teal-50/70 border-l-4 border-teal-600 font-semibold text-teal-950">
+              <td class="py-3.5 px-4 flex items-center gap-2 font-bold">
+                <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+                clinica de vacinação em sp
+              </td>
+              <td class="py-3.5 px-4 text-right font-bold text-teal-900">18.068</td>
+              <td class="py-3.5 px-4 text-right font-bold text-teal-900">1.589</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-teal-700">8,79%</td>
+              <td class="py-3.5 px-4 text-right font-medium">R$ 2,26</td>
+            </tr>
+            <!-- 2. vacina herpes -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">vacina herpes</td>
+              <td class="py-3 px-4 text-right font-medium">16.297</td>
+              <td class="py-3 px-4 text-right font-bold text-slate-900">872</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">5,35%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 1,65</td>
+            </tr>
+            <!-- 3. clinica de vacina particular -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">clinica de vacina particular</td>
+              <td class="py-3 px-4 text-right font-medium">12.490</td>
+              <td class="py-3 px-4 text-right font-bold text-slate-900">840</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">6,73%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 1,88</td>
+            </tr>
+            <!-- 4. vacina herpes zoster particular -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">vacina herpes zoster particular</td>
+              <td class="py-3 px-4 text-right font-medium">12.549</td>
+              <td class="py-3 px-4 text-right font-bold text-slate-900">756</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">6,02%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 1,81</td>
+            </tr>
+            <!-- 5. vacina para herpes onde tomar -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">vacina para herpes onde tomar</td>
+              <td class="py-3 px-4 text-right font-medium">4.953</td>
+              <td class="py-3 px-4 text-right font-bold text-slate-900">552</td>
+              <td class="py-3 px-4 text-right font-bold text-teal-700">11,14%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 2,21</td>
+            </tr>
+            <!-- 6. clinica de vacinação sp -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">clinica de vacinação sp</td>
+              <td class="py-3 px-4 text-right font-medium">5.498</td>
+              <td class="py-3 px-4 text-right font-bold text-slate-900">413</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">7,51%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 2,83</td>
+            </tr>
+            <!-- 7. clinica de vacinação particular -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">clinica de vacinação particular</td>
+              <td class="py-3 px-4 text-right font-medium">5.793</td>
+              <td class="py-3 px-4 text-right font-medium">278</td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-800">4,80%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 2,10</td>
+            </tr>
+            <!-- 8. vacina herpes sp -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">vacina herpes sp</td>
+              <td class="py-3 px-4 text-right font-medium">1.691</td>
+              <td class="py-3 px-4 text-right font-medium">160</td>
+              <td class="py-3 px-4 text-right font-bold text-teal-700">9,46%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 2,24</td>
+            </tr>
+            <!-- 9. vacina hpv particular -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">vacina hpv particular</td>
+              <td class="py-3 px-4 text-right font-medium">2.294</td>
+              <td class="py-3 px-4 text-right font-medium">133</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">5,80%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 1,94</td>
+            </tr>
+            <!-- 10. vacina herpes onde tomar -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">vacina herpes onde tomar</td>
+              <td class="py-3 px-4 text-right font-medium">897</td>
+              <td class="py-3 px-4 text-right font-medium">122</td>
+              <td class="py-3 px-4 text-right font-bold text-teal-700">13,60%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 1,92</td>
+            </tr>
+            <!-- 11. clinica de vacinação -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">clinica de vacinação</td>
+              <td class="py-3 px-4 text-right font-medium">1.081</td>
+              <td class="py-3 px-4 text-right font-medium">87</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">8,05%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 2,61</td>
+            </tr>
+            <!-- 12. clinica de vacina particular sp -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">clinica de vacina particular sp</td>
+              <td class="py-3 px-4 text-right font-medium">444</td>
+              <td class="py-3 px-4 text-right font-medium">54</td>
+              <td class="py-3 px-4 text-right font-bold text-teal-700">12,16%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 2,30</td>
+            </tr>
+            <!-- 13. amet clínica (marca 1) -->
+            <tr class="bg-amber-50/50 hover:bg-amber-50 transition font-medium">
+              <td class="py-3 px-4 text-amber-950 font-semibold">amet clínica (marca)</td>
+              <td class="py-3 px-4 text-right font-medium">379</td>
+              <td class="py-3 px-4 text-right font-bold text-amber-700">41</td>
+              <td class="py-3 px-4 text-right font-extrabold text-amber-600">10,82%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 1,91</td>
+            </tr>
+            <!-- 14. vacina hpv particular sp -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">vacina hpv particular sp</td>
+              <td class="py-3 px-4 text-right font-medium">200</td>
+              <td class="py-3 px-4 text-right font-medium">32</td>
+              <td class="py-3 px-4 text-right font-bold text-teal-700">16,00%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 2,02</td>
+            </tr>
+            <!-- 15. clínica amet (marca 2) -->
+            <tr class="bg-amber-50/50 hover:bg-amber-50 transition font-medium">
+              <td class="py-3 px-4 text-amber-950 font-semibold">clínica amet (marca)</td>
+              <td class="py-3 px-4 text-right font-medium">241</td>
+              <td class="py-3 px-4 text-right font-bold text-amber-700">28</td>
+              <td class="py-3 px-4 text-right font-extrabold text-amber-600">11,62%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 1,62</td>
+            </tr>
+            <!-- 16. clinica de vacinação são paulo -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">clinica de vacinação são paulo</td>
+              <td class="py-3 px-4 text-right font-medium">248</td>
+              <td class="py-3 px-4 text-right font-medium">21</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">8,47%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 5,04</td>
+            </tr>
+            <!-- 17. vacina herpes onde tomar sp -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">vacina herpes onde tomar sp</td>
+              <td class="py-3 px-4 text-right font-medium">147</td>
+              <td class="py-3 px-4 text-right font-medium">16</td>
+              <td class="py-3 px-4 text-right font-bold text-teal-700">10,88%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 2,79</td>
+            </tr>
+            <!-- 18. vacina dengue -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">vacina dengue</td>
+              <td class="py-3 px-4 text-right font-medium">790</td>
+              <td class="py-3 px-4 text-right font-medium">13</td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-600">1,65%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 1,94</td>
+            </tr>
+            <!-- 19. vacina herpes são paulo -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">vacina herpes são paulo</td>
+              <td class="py-3 px-4 text-right font-medium">54</td>
+              <td class="py-3 px-4 text-right font-medium">12</td>
+              <td class="py-3 px-4 text-right font-extrabold text-amber-600">22,22%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 2,26</td>
+            </tr>
+            <!-- 20. vacina dtpa particular -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">vacina dtpa particular</td>
+              <td class="py-3 px-4 text-right font-medium">104</td>
+              <td class="py-3 px-4 text-right font-medium">8</td>
+              <td class="py-3 px-4 text-right font-semibold text-teal-700">7,69%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 1,84</td>
+            </tr>
+            <!-- 21. vacina meningite -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">vacina meningite</td>
+              <td class="py-3 px-4 text-right font-medium">708</td>
+              <td class="py-3 px-4 text-right font-medium">7</td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-600">0,99%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 1,34</td>
+            </tr>
+            <!-- 22. vacina gripe particular -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">vacina gripe particular</td>
+              <td class="py-3 px-4 text-right font-medium">273</td>
+              <td class="py-3 px-4 text-right font-medium">7</td>
+              <td class="py-3 px-4 text-right font-semibold text-slate-600">2,56%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 1,85</td>
+            </tr>
+            <!-- 23. vacina meningite sp -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">vacina meningite sp</td>
+              <td class="py-3 px-4 text-right font-medium">56</td>
+              <td class="py-3 px-4 text-right font-medium">6</td>
+              <td class="py-3 px-4 text-right font-bold text-teal-700">10,71%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 2,00</td>
+            </tr>
+            <!-- 24. vacina dengue particular -->
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-medium">vacina dengue particular</td>
+              <td class="py-3 px-4 text-right font-medium">59</td>
+              <td class="py-3 px-4 text-right font-medium">5</td>
+              <td class="py-3 px-4 text-right font-bold text-teal-700">8,47%</td>
+              <td class="py-3 px-4 text-right font-medium">R$ 2,89</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 4: PERFORMANCE GEOGRÁFICA & RAIO DE COBERTURA (BELA VISTA, SÃO PAULO - SP) -->
+    <section class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-lg shadow-slate-200/30">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Performance Geográfica &amp; Raio de Cobertura</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Sede na Rua Itapeva, 500 - 9º Andar (Conj. B), Bela Vista - São Paulo/SP com raio ativo de 8 km.</p>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1.5 bg-slate-100 text-slate-700 rounded-xl self-start sm:self-auto">
+          Bela Vista • São Paulo - SP
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        <!-- Mapa Leaflet Interativo -->
+        <div class="lg:col-span-2 rounded-2xl overflow-hidden border border-slate-200 shadow-inner h-80 sm:h-96 relative">
+          <div id="map" class="w-full h-full"></div>
+        </div>
+
+        <!-- Card Lateral de Abrangência -->
+        <div class="bg-slate-900 text-white rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-teal-400">Cobertura Estratégica Bela Vista</h3>
+            <p class="text-xs text-slate-300 mt-1">Captação hiperlocal na região da Avenida Paulista e bairros de maior poder aquisitivo de SP.</p>
+
+            <div class="mt-5 space-y-3.5">
+              <div class="p-3.5 bg-teal-950/60 rounded-xl border border-teal-500/40">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-teal-300">Raio Ativo de 8 km (Rua Itapeva)</span>
+                  <span class="text-[10px] px-2 py-0.5 bg-teal-500/20 text-teal-300 rounded font-semibold">Core Paulista</span>
+                </div>
+                <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">
+                  Abrange integralmente <strong>Bela Vista, Jardins, Higienópolis, Consolação, Paraíso, Vila Mariana, Pinheiros, Itaim Bibi, Moema e Perdizes</strong>.
+                </p>
+              </div>
+
+              <div class="p-3.5 bg-slate-800/90 rounded-xl border border-slate-700">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-amber-400">Ativo Pronto para Neurologia &amp; Dor</span>
+                  <span class="text-[10px] px-2 py-0.5 bg-slate-700 text-slate-300 rounded font-semibold">8 km Qualificados</span>
+                </div>
+                <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">
+                  Toda a inteligência de localização e público de alto padrão já validada na região da Paulista será direcionada imediatamente para <strong>Neurologia e/ou Tratamento da Dor</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-3 border-t border-slate-800 text-[11px] text-slate-400">
+            Endereço: Rua Itapeva, 500 - 9º Andar (Conj. B), Bela Vista - São Paulo/SP • Raio de 8 km.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 5: AUTORIDADE & PROVA SOCIAL NA DOCTORALIA -->
+    <section class="bg-white rounded-[2rem] p-6 lg:p-8 border border-slate-200/60 shadow-lg shadow-slate-200/30">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Autoridade &amp; Prova Social Construída na Doctoralia</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Transformação de visibilidade: de 15 acessos mensais para 6.202 acessos acumulados e 50 opiniões validadas.</p>
+        </div>
+        <div class="flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold self-start sm:self-auto">
+          <span>Doctoralia Perfil Verificado</span>
+          <span class="text-amber-500 tracking-wider">★★★★★</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Card 1: Salto de Visibilidade -->
+        <div class="p-6 bg-slate-900 text-white rounded-2xl flex flex-col justify-between shadow-md">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-teal-400 uppercase tracking-wider">Antes vs. Depois (M360)</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-amber-950">Era 15/mês</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-4xl font-black text-white">6.202</span>
+              <span class="text-xs font-semibold text-teal-300">acessos ao perfil</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 mt-4 pt-3 border-t border-slate-800 leading-relaxed">
+            Nos 3 meses antes do Mídias, a média era de apenas <strong>15 acessos mensais</strong> ao perfil. Com a estratégia ativa, saltou para <strong>~1.034 acessos/mês</strong> (crescimento de <strong>68,9x</strong>).
+          </p>
+        </div>
+
+        <!-- Card 2: Opiniões Totais -->
+        <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200/80 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Patrimônio de Opiniões</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-4xl font-black text-slate-900">50</span>
+              <span class="text-sm font-bold text-emerald-600">Avaliações Validadas</span>
+            </div>
+            <div class="flex items-center gap-1 text-amber-500 text-lg mt-1">
+              ★★★★★
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 mt-4 leading-relaxed">
+            A Clínica Amet agora conta com um perfil consolidado de 50 avaliações 5 estrelas, ativo permanente que transfere credibilidade imediata para a frente de Neurologia e Dor.
+          </p>
+        </div>
+
+        <!-- Card 3: Novas Opiniões -->
+        <div class="p-6 bg-teal-50/60 rounded-2xl border border-teal-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-teal-800 uppercase tracking-wider">Conquista no Período</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-600 text-white">+38 Novas (76% do Total)</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-4xl font-black text-teal-700">+38</span>
+              <span class="text-sm font-semibold text-teal-900">avaliações conquistadas</span>
+            </div>
+          </div>
+          <div class="mt-4 p-3 bg-white/80 rounded-xl border border-teal-200/70 text-xs text-teal-950 leading-relaxed font-medium">
+            Mais de 75% de toda a reputação atual da clínica foi construída durante este ciclo, criando uma base sólida para gerar novos leads e agendamentos.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 6: OPORTUNIDADE DE INVESTIMENTO — TRANSIÇÃO PARA NEUROLOGIA E/OU DOR NO NOVO ANO -->
+    <section class="bg-slate-900 text-white rounded-[2rem] p-6 lg:p-8 border border-slate-800 shadow-2xl space-y-6 relative overflow-hidden">
+      <div class="absolute -right-16 -top-16 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+        <div>
+          <span class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider bg-amber-400 text-amber-950">
+            Oportunidade de Investimento • Planejamento Novo Ano
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight mt-2">
+            Nova Estratégia de Visibilidade: Migração para Neurologia e/ou Dor
+          </h2>
+          <p class="text-xs text-slate-300 mt-1 max-w-3xl leading-relaxed">
+            Hoje executamos a campanha focada em <strong>Vacinas</strong>, que comprovou nossa capacidade de gerar <strong>6.116 cliques</strong> e <strong>1.097 leads telefônicos</strong> na Bela Vista. Nossa proposta para iniciar o novo ano com máxima eficiência é <strong>redirecionar a campanha para Neurologia e/ou Tratamento da Dor dentro deste mesmo orçamento mensal (R$ 3.000,00)</strong>.
+          </p>
+        </div>
+        <span class="text-xs font-bold px-3.5 py-2 bg-teal-500/20 text-teal-300 border border-teal-400/30 rounded-xl self-start sm:self-auto shrink-0">
+          Mesmo Orçamento • Maior Ticket
+        </span>
+      </div>
+
+      <!-- COMPARATIVO DE CENÁRIO: HOJE (VACINAS) -> PROPOSTA NOVO ANO (NEUROLOGIA E/OU DOR) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- Cenário Atual (5 Colunas) -->
+        <div class="lg:col-span-5 p-5 bg-slate-800/70 rounded-2xl border border-slate-700/80 flex flex-col justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Cenário Atual (Ciclo Encerrado)</span>
+            <h3 class="text-base font-extrabold text-slate-200 mt-1">Campanha de Vacinação</h3>
+            <ul class="text-xs text-slate-300 mt-3 space-y-2 leading-relaxed">
+              <li>• Orçamento mensal: <strong>R$ 3.000,00</strong> (R$ 2.100 Ads + R$ 900 Gestão).</li>
+              <li>• Construção da base digital: saída de <strong>15 acessos/mês</strong> para <strong>6.202 acessos</strong> e <strong>50 opiniões 5★</strong>.</li>
+              <li>• Entrega de <strong>1.097 leads telefônicos</strong> e validação do raio de 8 km na Bela Vista.</li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-700/70 text-[11px] font-semibold text-slate-400">
+            Etapa concluída com 100% de transparência
+          </div>
+        </div>
+
+        <!-- Nova Proposta (7 Colunas) -->
+        <div class="lg:col-span-7 p-5 bg-gradient-to-br from-teal-950/90 to-slate-800/90 rounded-2xl border-2 border-teal-500/50 flex flex-col justify-between shadow-lg">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-300">Oportunidade de Investimento • Novo Ano</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-amber-950">Sem Aumento de Custo</span>
+            </div>
+            <h3 class="text-base font-extrabold text-white mt-1">Campanha Estratégica de Neurologia e/ou Dor</h3>
+            <ul class="text-xs text-slate-200 mt-3 space-y-2 leading-relaxed">
+              <li>• <strong>Mesmo Investimento Mensal:</strong> Reallocação integral dos <strong>R$ 2.100,00 de Ads</strong> (dentro do plano de R$ 3.000,00) para buscas de Neurologia clínica, cefaleias, coluna e dor crônica.</li>
+              <li>• <strong>Foco em Consultas &amp; Tratamentos Recorrentes:</strong> Especialidades de maior ticket médio, retorno contínuo e procedimentos ambulatoriais.</li>
+              <li>• <strong>Estreia com Autoridade Validada:</strong> A campanha já inicia respaldada pelas <strong>50 avaliações 5 estrelas</strong> e pelo histórico positivo da conta na região da Paulista (raio de 8 km).</li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-teal-500/30 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-emerald-300">
+            <span>✓ Reestruturação completa para abrir o novo ano</span>
+            <span class="text-amber-300">R$ 3.000,00 / mês mantidos</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 ETAPAS DE VIRADA PARA O NOVO ANO -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700/70">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-400">Passo 01 • Escopo Clínico</span>
+          <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+            Alinhamento dos médicos e subespecialidades prioritárias em <strong>Neurologia e/ou Dor</strong> (ex.: enxaqueca, dor lombar, fibromialgia, bloqueios).
+          </p>
+        </div>
+
+        <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700/70">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">Passo 02 • Vitrine &amp; Palavras-Chave</span>
+          <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+            Atualização do perfil Doctoralia e criação das novas campanhas de pesquisa no raio de 8 km da Bela Vista, pausando a verba de vacinas.
+          </p>
+        </div>
+
+        <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700/70">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">Passo 03 • Escala no Novo Ano</span>
+          <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+            Ativação imediata para capturar a demanda de janeiro em diante com monitoramento contínuo de cliques, acessos ao perfil e leads telefônicos.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RODAPÉ CORPORATIVO -->
+    <footer class="pt-6 pb-12 border-t border-slate-200 text-center text-xs text-slate-500">
+      <p class="font-medium">Mídias 360 • Doctoralia Partner - Consultoria de Performance e Inteligência de Marketing Médico</p>
+      <p class="text-[11px] text-slate-400 mt-1">Relatório executivo de performance • Clínica Amet — Vacinação &amp; Nova Estratégia em Neurologia / Dor.</p>
+    </footer>
+
+  </div>
+
+  <!-- SCRIPTS & CHARTS -->
+  <script>
+    // Mapa Leaflet - São Paulo (Rua Itapeva, 500 - Bela Vista) com OpenStreetMap e Raio de 8km
+    const ametCoords = [-23.5624, -46.6528];
+
+    const map = L.map('map', {
+      center: ametCoords,
+      zoom: 12,
+      scrollWheelZoom: false
+    });
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19
+    }).addTo(map);
+
+    const iconClinic = L.divIcon({
+      className: 'custom-icon-clinic',
+      html: `<div style="background-color: #0d9488; width: 18px; height: 18px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.35);"></div>`,
+      iconSize: [18, 18],
+      iconAnchor: [9, 9]
+    });
+
+    L.marker(ametCoords, { icon: iconClinic })
+      .addTo(map)
+      .bindPopup('<b>Clínica Amet</b><br>Rua Itapeva, 500 - 9º Andar (Conj. B)<br>Bela Vista, São Paulo/SP • Raio de 8 km')
+      .openPopup();
+
+    // Raio de 8 km em São Paulo
+    L.circle(ametCoords, {
+      color: '#0d9488',
+      fillColor: '#0d9488',
+      fillOpacity: 0.16,
+      weight: 2.5,
+      radius: 8000
+    }).addTo(map);
+  </script>
+</body>
+</html>
